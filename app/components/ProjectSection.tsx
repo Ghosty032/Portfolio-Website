@@ -9,25 +9,25 @@ gsap.registerPlugin(ScrollTrigger)
 const projects = [
     {
         title: "VaultFlow.ai",
-        description: "Multi-format AI knowledge base that ingests 7 file types (PDF, DOCX, PPTX, YouTube, web articles & more) and builds a RAG pipeline over them using pgvector. Features a multimodal agent for diagram understanding and auto-generates prerequisite learning roadmaps using NetworkX.",
-        tech: ["Next.js", "FastAPI", "Supabase", "pgvector", "NVIDIA NIM", "NetworkX", "Python"],
+        description: "AI study companion that ingests 7 formats (PDF, DOCX, PPTX, VTT, Markdown, YouTube, web articles) plus Google Drive imports, then runs RAG on pgvector to match concepts across documents even when they use different terms. A multimodal agent turns diagrams into knowledge-graph nodes, and a NetworkX prerequisite graph orders everything into a learning roadmap with exact page, slide and timestamp pointers.",
+        tech: ["Next.js", "FastAPI", "Supabase", "pgvector", "NetworkX", "NVIDIA NIM"],
         link: "https://github.com/Ghosty032/Vaultflow.ai"
     },
     {
         title: "FashAr-V2",
-        description: "End-to-end AI styling platform that extracts clothing metadata from user images via a multimodal vision model, then runs RAG over a live fashion catalog to generate shoppable outfit recommendations in under 10 seconds.",
-        tech: ["Next.js", "FastAPI", "LangGraph", "NVIDIA NIM", "Pinecone", "RAG"],
+        description: "AI stylist that reads clothing details from a photo with Qwen2.5-VL-72B, then runs RAG over a live Pinecone catalog to return shoppable outfits. Analysis takes under 10 seconds, 30% faster than V1, and a state-based LangGraph workflow keeps the model on task instead of drifting into generic chat.",
+        tech: ["Next.js", "FastAPI", "LangGraph", "Pinecone", "Supabase", "NVIDIA NIM"],
         link: "https://github.com/Ghosty032/FashAr-V2"
     },
     {
         title: "Retinal OCT Classifier",
-        description: "Deep learning model for early detection of retinal diseases (CNV, DME, DRUSEN) from OCT scans achieving 92% accuracy. Handles class imbalance via SMOTE and custom loss functions with a clinical dashboard for file upload and diagnosis.",
+        description: "CNN that detects retinal diseases (CNV, DME, DRUSEN) from OCT scans with 92% accuracy. Class imbalance is handled with SMOTE and custom loss functions to lift minority-class F1, and a Tailwind clinical dashboard handles scan upload and diagnosis.",
         tech: ["Python", "TensorFlow", "Keras", "CNN", "Flask", "Tailwind"],
         link: "https://github.com/Ghosty032/retinal-oct"
     },
     {
         title: "LinkedIn Content Automation",
-        description: "Automated content pipeline that scrapes AI/ML news, processes it through an LLM to generate LinkedIn-formatted posts, and schedules daily publishing via n8n.",
+        description: "Automated content pipeline that scrapes AI/ML news, turns it into LinkedIn-ready posts with an LLM, and schedules daily publishing through n8n.",
         tech: ["Python", "n8n", "LLM APIs", "BeautifulSoup"],
         link: "https://github.com/Ghosty032/Linkedin-Automation"
     },
