@@ -50,8 +50,11 @@ export default function ProjectSection() {
             strokeDashoffset: pathLength,
         })
 
+        // Track only the tweens this effect creates so cleanup stays scoped
+        const tweens: gsap.core.Tween[] = []
+
         // Animate path draw on scroll
-        gsap.to(path, {
+        tweens.push(gsap.to(path, {
             strokeDashoffset: 0,
             ease: "none",
             scrollTrigger: {
@@ -60,12 +63,12 @@ export default function ProjectSection() {
                 end: "bottom 20%",
                 scrub: 1.5,
             },
-        })
+        }))
 
         // Animate cards fading in as they enter viewport
         cardsRef.current.forEach((card, i) => {
             if (!card) return
-            gsap.fromTo(
+            tweens.push(gsap.fromTo(
                 card,
                 {
                     opacity: 0,
@@ -83,11 +86,14 @@ export default function ProjectSection() {
                         scrub: 1,
                     },
                 }
-            )
+            ))
         })
 
         return () => {
-            ScrollTrigger.getAll().forEach((t) => t.kill())
+            tweens.forEach((tween) => {
+                tween.scrollTrigger?.kill()
+                tween.kill()
+            })
         }
     }, [])
 

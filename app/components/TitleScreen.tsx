@@ -12,11 +12,11 @@ export default function TitleScreen() {
     const numberRef = useRef<HTMLDivElement>(null);
     const textRef = useRef<HTMLDivElement>(null);
 
-    const startNum = useRef(Math.floor(Math.random() * 32));
-
-    // Phase 1: Countdown from random number to 99
+    // Phase 1: Count up from a random start to 100
     useEffect(() => {
-        let current = startNum.current;
+        // Randomised in the effect, not during render, so the value is stable
+        // across re-renders and doesn't differ between server and client
+        let current = Math.floor(Math.random() * 32);
         const target = 100;
 
         const interval = setInterval(() => {

@@ -65,8 +65,9 @@ export default function StarryBackground() {
         scene.add(stars)
 
         // Animation
+        let frameId = 0
         const animate = () => {
-            requestAnimationFrame(animate)
+            frameId = requestAnimationFrame(animate)
             stars.rotation.y += 0.0002
             stars.rotation.x += 0.0001
             renderer.render(scene, camera)
@@ -87,7 +88,10 @@ export default function StarryBackground() {
 
         // Cleanup
         return () => {
+            cancelAnimationFrame(frameId)
+            clearTimeout(resizeTimeout)
             window.removeEventListener('resize', handleResize)
+            starsMaterial.map?.dispose()
             renderer.dispose()
             starsGeometry.dispose()
             starsMaterial.dispose()

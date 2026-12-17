@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio
 
-## Getting Started
+Personal portfolio site for Sanskaar Thukral — a single scrolling page with a
+countdown intro, an animated hero, a tech-stack bento grid, a project timeline
+and a footer that shows what's currently playing on Spotify.
 
-First, run the development server:
+## Stack
+
+| Concern         | Choice                                      |
+| --------------- | ------------------------------------------- |
+| Framework       | Next.js 16 (App Router), React 19            |
+| Language        | TypeScript                                   |
+| Styling         | Tailwind CSS v4 (`@theme inline` tokens)     |
+| Scroll          | Lenis, driven by the GSAP ticker             |
+| Animation       | GSAP + ScrollTrigger, Framer Motion          |
+| 3D              | Three.js (starfield)                         |
+| Icons           | lucide-react                                 |
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other scripts: `npm run build`, `npm run start`, `npm run lint`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment
 
-## Learn More
+The Spotify "now playing" card needs three values in `.env.local` (gitignored —
+never commit it):
 
-To learn more about Next.js, take a look at the following resources:
+```
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_REFRESH_TOKEN=
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create an app in the [Spotify developer dashboard](https://developer.spotify.com/dashboard)
+for the id and secret. Register this redirect URI on the app — Spotify rejects
+`localhost`, loopback must be the `127.0.0.1` literal:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+http://127.0.0.1:3000/api/auth/callback/spotify
+```
 
-## Deploy on Vercel
+Then mint the refresh token (the script reads `.env.local` itself):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+node scripts/get-spotify-token.js
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Refresh tokens are long-lived but **not** permanent — changing your Spotify
+password, rotating the client secret, or removing the app under
+[account apps](https://www.spotify.com/account/apps/) revokes them. When that
+happens the route logs `Spotify token refresh failed (400 invalid_grant)`;
+re-run the script and replace `SPOTIFY_REFRESH_TOKEN`.
+
+Without these the API route returns `{ isPlaying: false }` and the footer falls
+back to a placeholder — everything else on the page works fine.
+
+## Layout
+
+```
+app/
+  layout.tsx                     fonts, metadata, cursor + smooth scroll shell
+  page.tsx                       section composition
+  globals.css                    Tailwind theme tokens, Lenis + scrollbar styles
+  opengraph-image.tsx            generated social preview card
+  api/spotify/now-playing/       refresh token -> access token -> current track
+  components/
+    TitleScreen.tsx              countdown intro overlay, click to dismiss
+    HeroBackground.tsx           hero copy, IST clock, gradient orb + noise
+    FloatingPillNav.tsx          fixed pill nav + resume link
+    MiniBentoGrid.tsx            about blurb + tech-stack bento
+    ProjectSection.tsx           project cards along an animated SVG path
+    LiveStatusFooter.tsx         availability, Spotify card, socials
+    StarryBackground.tsx         Three.js starfield
+    CustomCursor.tsx             custom cursor (fine pointers only)
+    SmoothScroll.tsx             Lenis <-> ScrollTrigger wiring
+```
+
+Content lives inline in the components: projects in `ProjectSection.tsx`, the
+tech grid in `MiniBentoGrid.tsx`, links in `LiveStatusFooter.tsx`.
+
+## Deploying
+
+Deploys to Vercel as a standard Next.js app. Add the three Spotify variables to
+the project's environment settings.

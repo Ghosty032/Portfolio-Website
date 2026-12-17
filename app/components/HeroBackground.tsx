@@ -1,5 +1,4 @@
 "use client"
-import Image from "next/image";
 import gsap from "gsap"
 import { useGSAP } from "@gsap/react"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
@@ -60,13 +59,6 @@ export default function HeroBackground() {
 
     return (
         <div ref={containerRef} className="h-screen w-full relative overflow-hidden bg-black text-white flex flex-col">
-            {/*<Image
-                src="/image.png"
-                alt="Hero background"
-                fill
-                className="object-cover"
-            />*/}
-
             <div
                 ref={contentRef}
                 className="flex flex-col items-center justify-center flex-1 px-4 text-[clamp(3rem,10vw,12rem)] tracking-tight text-white font-plus-jakarta-sans font-bold leading-none text-center">

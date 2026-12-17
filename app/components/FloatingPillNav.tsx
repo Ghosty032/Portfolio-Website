@@ -26,7 +26,7 @@ export default function FloatingPillNav() {
         >
             <div className="bg-zinc-900/80 backdrop-blur-md border border-zinc-800 rounded-full px-4 md:px-6 py-3 shadow-xl">
                 <div className="flex items-center gap-4 md:gap-6">
-                    {navItems.map((item, index) => (
+                    {navItems.map((item) => (
                         <button
                             key={item.label}
                             onClick={() => scrollToSection(item.sectionId)}

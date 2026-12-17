@@ -57,9 +57,48 @@ const newTitle = localFont({
   display: "swap",
 });
 
+const siteDescription =
+  "Sanskaar Thukral — AI/ML engineer building RAG pipelines, multimodal agents and LLM apps that hold up in production.";
+
+// Social previews need absolute URLs. Set NEXT_PUBLIC_SITE_URL to the custom
+// domain once there is one; on Vercel the production URL is filled in for free.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  title: "Portfolio",
-  description: "Portfolio",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Sanskaar Thukral — AI/ML Engineer",
+    template: "%s | Sanskaar Thukral",
+  },
+  description: siteDescription,
+  keywords: [
+    "Sanskaar Thukral",
+    "AI engineer",
+    "machine learning",
+    "RAG",
+    "LLM",
+    "Next.js",
+    "portfolio",
+  ],
+  authors: [{ name: "Sanskaar Thukral" }],
+  creator: "Sanskaar Thukral",
+  openGraph: {
+    title: "Sanskaar Thukral — AI/ML Engineer",
+    description: siteDescription,
+    type: "website",
+    locale: "en_IN",
+    url: siteUrl,
+    siteName: "Sanskaar Thukral",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Sanskaar Thukral — AI/ML Engineer",
+    description: siteDescription,
+  },
 };
 
 
@@ -75,7 +114,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${chillax.variable} ${clash.variable} ${newTitle.variable} ${outfit.variable} ${plusJakartaSans.variable} ${pixelifySans.variable} ${stalinistOne.variable} antialiased cursor-none`}
+        className={`${geistSans.variable} ${chillax.variable} ${clash.variable} ${newTitle.variable} ${outfit.variable} ${plusJakartaSans.variable} ${pixelifySans.variable} ${stalinistOne.variable} antialiased`}
       >
         <CustomCursor />
         <SmoothScroll>

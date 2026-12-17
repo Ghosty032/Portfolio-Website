@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Image from "next/image"
 import { motion } from "framer-motion"
-import { Disc, Github, Linkedin, Coffee, Instagram, Mail } from "lucide-react"
+import { Disc, Github, Linkedin, Instagram, Mail } from "lucide-react"
 
 interface SpotifyData {
     isPlaying: boolean
@@ -72,9 +73,12 @@ export default function LiveStatusFooter() {
                                 {/* Album Art */}
                                 <div className="w-16 h-16 bg-gradient-to-br from-zinc-700 to-zinc-800 rounded-lg flex items-center justify-center shrink-0 overflow-hidden">
                                     {spotify?.isPlaying && spotify.albumImageUrl ? (
-                                        <img
+                                        <Image
                                             src={spotify.albumImageUrl}
-                                            alt={spotify.album}
+                                            alt={spotify.album ?? "Album art"}
+                                            width={64}
+                                            height={64}
+                                            unoptimized
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (

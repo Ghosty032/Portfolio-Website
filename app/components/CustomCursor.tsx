@@ -5,8 +5,21 @@ import { motion } from "framer-motion"
 export default function CustomCursor() {
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
     const [isHovering, setIsHovering] = useState(false)
+    const [hasFinePointer, setHasFinePointer] = useState(false)
+
+    // Touch devices never move a cursor — don't mount one for them
+    useEffect(() => {
+        const query = window.matchMedia("(pointer: fine)")
+        const sync = () => setHasFinePointer(query.matches)
+
+        sync()
+        query.addEventListener("change", sync)
+        return () => query.removeEventListener("change", sync)
+    }, [])
 
     useEffect(() => {
+        if (!hasFinePointer) return
+
         const updateMousePosition = (e: MouseEvent) => {
             setMousePosition({ x: e.clientX, y: e.clientY })
         }
@@ -33,7 +46,9 @@ export default function CustomCursor() {
             window.removeEventListener("mousemove", updateMousePosition)
             window.removeEventListener("mouseover", handleMouseOver)
         }
-    }, [])
+    }, [hasFinePointer])
+
+    if (!hasFinePointer) return null
 
     return (
         <motion.div
