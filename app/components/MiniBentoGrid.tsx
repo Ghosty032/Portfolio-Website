@@ -2,93 +2,26 @@
 
 import { motion } from "framer-motion"
 
-import { Rocket, Code2 } from "lucide-react"
+import {
+    Code2, Braces, AppWindow, Zap, Database, Network,
+    FileSearch, Cpu, Workflow, Container, GitBranch,
+} from "lucide-react"
 
+// md: 3 columns. Python fills a 2x2 block, so the rest must add up to a
+// multiple of 3 cells (6 + 9 here); on mobile (2 columns) the md-only span
+// collapses and the cells still pair up evenly. Re-check both when editing.
 const techStack = [
-    {
-        name: "Next.js",
-        span: "col-span-2 row-span-2",
-        icon: (
-            <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
-            </svg>
-        ),
-        glow: true,
-    },
-    {
-        name: "Tailwind",
-        span: "col-span-1",
-        icon: (
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35.98 1 2.09 2.15 4.59 2.15 2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.61 7.15 14.5 6 12 6zm-5 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C8.39 16.85 9.5 18 12 18c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.61 13.15 9.5 12 7 12z" />
-            </svg>
-        ),
-    },
-    {
-        name: "GSAP",
-        span: "col-span-1",
-        icon: (
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-        ),
-    },
-    {
-        name: "TypeScript",
-        span: "col-span-1",
-        icon: (
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M3 3h18v18H3V3zm3.5 13h2v-2h-2v2zm0-3h2V8h-2v5zm4 3h5v-2h-3v-1h3v-2h-3V9h3V7h-5v9z" />
-            </svg>
-        ),
-    },
-    {
-        name: "Framer Motion",
-        span: "col-span-2",
-        icon: (
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L2 12h10v10l10-10H12V2z" />
-            </svg>
-        ),
-    },
-    {
-        name: "Antigravity",
-        span: "col-span-1",
-        icon: <Rocket className="w-6 h-6" />,
-    },
-    {
-        name: "Python",
-        span: "col-span-1",
-        icon: <Code2 className="w-6 h-6" />,
-    },
-    {
-        name: "TensorFlow",
-        span: "col-span-1",
-        icon: (
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M11.66 2.05L6.03 5.3l-.22 9.53 5.85 3.38 5.85-3.38-.22-9.53-5.63-3.25zM7.5 13.92l.14-5.83 4.02-2.32v8.13L7.5 13.92zm8.18 5.8l-4.02 2.32V13.9l4.02-2.32-.14 8.13z" />
-            </svg>
-        ),
-    },
-    {
-        name: "n8n",
-        span: "col-span-1",
-        icon: (
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12.8 4.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4m-1.6 3.2a1.6 1.6 0 1 1 3.2 0 1.6 1.6 0 0 1-3.2 0M4 12.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4m-1.6 3.2a1.6 1.6 0 1 1 3.2 0 1.6 1.6 0 0 1-3.2 0M20 12.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4m-1.6 3.2a1.6 1.6 0 1 1 3.2 0 1.6 1.6 0 0 1-3.2 0" />
-                <path d="M10.4 9.6L5.6 13.6M14.4 9.6l4.8 4" />
-            </svg>
-        ),
-    },
-    {
-        name: "RAG",
-        span: "col-span-1",
-        icon: (
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 7h16M4 12h16M4 17h10M19 15l-2 2 2 2M21 17h-4" />
-            </svg>
-        ),
-    },
+    { name: "Python", span: "col-span-2 row-span-2", icon: <Code2 className="w-8 h-8" />, glow: true },
+    { name: "TypeScript", span: "col-span-1", icon: <Braces className="w-6 h-6" /> },
+    { name: "Next.js", span: "col-span-1", icon: <AppWindow className="w-6 h-6" /> },
+    { name: "FastAPI", span: "col-span-1", icon: <Zap className="w-6 h-6" /> },
+    { name: "PostgreSQL", span: "col-span-1", icon: <Database className="w-6 h-6" /> },
+    { name: "LangGraph", span: "col-span-1", icon: <Network className="w-6 h-6" /> },
+    { name: "RAG", span: "col-span-1", icon: <FileSearch className="w-6 h-6" /> },
+    { name: "NVIDIA NIM", span: "col-span-1 md:col-span-2", icon: <Cpu className="w-6 h-6" /> },
+    { name: "n8n", span: "col-span-1", icon: <Workflow className="w-6 h-6" /> },
+    { name: "Docker", span: "col-span-1", icon: <Container className="w-6 h-6" /> },
+    { name: "GitHub Actions", span: "col-span-1", icon: <GitBranch className="w-6 h-6" /> },
 ]
 
 export default function MiniBentoGrid() {
