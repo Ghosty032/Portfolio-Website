@@ -1,0 +1,110 @@
+// All site copy lives here. Update this file, not the components.
+
+export const profile = {
+    name: "Sanskaar Thukral",
+    role: "Forward Deployed Engineer",
+    location: "New Delhi, India",
+    tagline:
+        "I build LLM pipelines, automation and full-stack tools that hold up in production, and that the people using them actually rely on.",
+    about: [
+        "I like building AI things that don't fall apart in production. As a Forward Deployed Engineer at Durbeen Fintech, I work next to the teams who use what I ship: analysts, relationship managers, the social team.",
+        "Most of my work is turning a manual workflow into a system: a 5-stage LLM pipeline that narrates a portfolio, a bot that pulls factsheets from 34 fund houses, a calculation engine that has to show the same figures on client and server.",
+    ],
+    current: "Durbeen Fintech",
+    email: "tsanskaar@gmail.com",
+    resume: "/Sanskaar_s_Resume.pdf",
+    links: {
+        github: "https://github.com/Ghosty032",
+        linkedin: "https://www.linkedin.com/in/sanskaar-thukral-128118253/",
+        instagram: "https://www.instagram.com/sanskxxr1",
+    },
+}
+
+export type Project = {
+    title: string
+    summary: string
+    metric: { value: string; label: string }
+    tech: string[]
+    link: string
+}
+
+export const projects: Project[] = [
+    {
+        title: "VaultFlow.ai",
+        summary:
+            "AI study companion. Ingests PDFs, slides, transcripts, YouTube and web articles (plus Google Drive imports), runs RAG on pgvector to match concepts across documents that use different terms, and orders everything into a prerequisite roadmap with exact page, slide and timestamp pointers.",
+        metric: { value: "7", label: "input formats" },
+        tech: ["Next.js", "FastAPI", "Supabase", "pgvector", "NetworkX", "NVIDIA NIM"],
+        link: "https://github.com/Ghosty032/Vaultflow.ai",
+    },
+    {
+        title: "FashAr-V2",
+        summary:
+            "AI stylist. Reads clothing details from a photo with Qwen2.5-VL-72B, then runs RAG over a live Pinecone catalog to return shoppable outfits. A state-based LangGraph workflow keeps the model on task instead of drifting into generic chat.",
+        metric: { value: "<10s", label: "photo to outfit, 30% faster than V1" },
+        tech: ["Next.js", "FastAPI", "LangGraph", "Pinecone", "Supabase", "NVIDIA NIM"],
+        link: "https://github.com/Ghosty032/FashAr-V2",
+    },
+    {
+        title: "Retinal OCT Classifier",
+        summary:
+            "CNN that detects retinal diseases (CNV, DME, DRUSEN) from OCT scans. Class imbalance is handled with SMOTE and custom loss functions to lift minority-class F1, with a clinical dashboard for scan upload and diagnosis.",
+        metric: { value: "92%", label: "classification accuracy" },
+        tech: ["Python", "TensorFlow", "Keras", "Flask"],
+        link: "https://github.com/Ghosty032/retinal-oct",
+    },
+    {
+        title: "LinkedIn Content Automation",
+        summary:
+            "Pipeline that scrapes AI/ML news, turns it into LinkedIn-ready posts with an LLM, and schedules publishing through n8n.",
+        metric: { value: "Daily", label: "auto-scheduled posts" },
+        tech: ["Python", "n8n", "LLM APIs", "BeautifulSoup"],
+        link: "https://github.com/Ghosty032/Linkedin-Automation",
+    },
+]
+
+export type Role = {
+    company: string
+    title: string
+    period: string
+    location: string
+    current?: boolean
+    highlights: string[]
+    tech: string[]
+}
+
+export const experience: Role[] = [
+    {
+        company: "Durbeen Fintech",
+        title: "Forward Deployed Engineer",
+        period: "Mar 2026 — Present",
+        location: "New Delhi, India",
+        current: true,
+        highlights: [
+            "Shipped a full-stack financial planning platform with 5 calculators, deployed on Vercel and Railway behind a GitHub Actions CI gate.",
+            "Designed a 5-stage LLM pipeline that turns an uploaded portfolio into a narrated report, orchestrating two NVIDIA NIM models (70B text, 12B vision) streamed over SSE.",
+            "Built an n8n RPA pipeline that pulls monthly factsheets from 34 AMC sites with headless Chromium and splits them into per-fund PDFs across 12 sectors.",
+            "Built a news automation stack that sorts headlines into 6 sectors and delivers twice-daily digests and LLM-drafted posts over Telegram and WhatsApp.",
+            "Ported the Python calculation engine to client-side TypeScript, validated against shared test vectors, so client and server figures never drift.",
+        ],
+        tech: ["Next.js", "FastAPI", "PostgreSQL", "NVIDIA NIM", "n8n", "Docker", "GitHub Actions"],
+    },
+    {
+        company: "NexEdge Pvt Ltd",
+        title: "Data Analyst Intern",
+        period: "Jul 2025 — Aug 2025",
+        location: "New Delhi, India",
+        highlights: [
+            "Evaluated Mutual Funds, AIFs and PMS products to support client advisory recommendations.",
+            "Built a Python scraping pipeline for real-time financial data, replacing a manual collection process.",
+        ],
+        tech: ["Python", "Web Scraping", "Pandas"],
+    },
+]
+
+export const stack: { group: string; items: string[] }[] = [
+    { group: "AI & LLMs", items: ["LangGraph", "RAG", "NVIDIA NIM", "Groq", "pgvector", "Pinecone", "TensorFlow"] },
+    { group: "Backend & Data", items: ["Python", "FastAPI", "SQLAlchemy", "PostgreSQL", "Supabase"] },
+    { group: "Frontend", items: ["TypeScript", "Next.js", "React", "Tailwind CSS"] },
+    { group: "Automation & DevOps", items: ["n8n", "Browserless", "Docker", "GitHub Actions", "Vercel", "Railway"] },
+]
