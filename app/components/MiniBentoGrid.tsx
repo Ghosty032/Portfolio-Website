@@ -101,7 +101,7 @@ export default function MiniBentoGrid() {
             <div className="flex flex-col items-start max-w-2xl text-center md:text-left">
                 <div className="text-white text-4xl md:text-6xl font-clash mb-4 md:mb-6 w-full">Hey, I&apos;m Sanskaar</div>
                 <div className="text-white text-xl md:text-4xl font-chillax leading-relaxed">
-                    I like building AI things that don&apos;t fall apart in production. RAG pipelines, multimodal agents, LLM apps — that&apos;s my zone. Finishing my B.Tech at MAIT this May and actively looking for remote AI/ML opportunities.
+                    I like building AI things that don&apos;t fall apart in production. RAG pipelines, multimodal agents, LLM apps — that&apos;s my zone. These days I&apos;m a Forward Deployed Engineer at Durbeen Fintech, shipping LLM pipelines and automation that finance teams use every day.
                 </div>
             </div>
 

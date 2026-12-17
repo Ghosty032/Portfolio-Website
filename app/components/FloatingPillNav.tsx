@@ -1,7 +1,7 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Home, Layers, FolderOpen } from "lucide-react"
+import { Home, Layers, Briefcase, FolderOpen } from "lucide-react"
 
 export default function FloatingPillNav() {
     const scrollToSection = (sectionId: string) => {
@@ -14,6 +14,7 @@ export default function FloatingPillNav() {
     const navItems = [
         { icon: Home, label: "Home", sectionId: "hero" },
         { icon: Layers, label: "About", sectionId: "tech-stack" },
+        { icon: Briefcase, label: "Experience", sectionId: "experience" },
         { icon: FolderOpen, label: "Projects", sectionId: "projects" },
     ]
 
