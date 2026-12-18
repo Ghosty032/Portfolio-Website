@@ -1,20 +1,20 @@
 # Portfolio
 
-Personal portfolio site for Sanskaar Thukral — a single scrolling page with a
-countdown intro, an animated hero, a tech-stack bento grid, a project timeline
-and a footer that shows what's currently playing on Spotify.
+Personal portfolio site for Sanskaar Thukral — a single scrolling page: a
+name-first hero, a horizontally scrolling project track, an experience
+timeline, an about/stack section, and a contact footer that shows what's
+currently playing on Spotify.
 
 ## Stack
 
-| Concern         | Choice                                      |
-| --------------- | ------------------------------------------- |
-| Framework       | Next.js 16 (App Router), React 19            |
-| Language        | TypeScript                                   |
-| Styling         | Tailwind CSS v4 (`@theme inline` tokens)     |
-| Scroll          | Lenis, driven by the GSAP ticker             |
-| Animation       | GSAP + ScrollTrigger, Framer Motion          |
-| 3D              | Three.js (starfield)                         |
-| Icons           | lucide-react                                 |
+| Concern         | Choice                                        |
+| --------------- | --------------------------------------------- |
+| Framework       | Next.js 16 (App Router), React 19             |
+| Language        | TypeScript                                    |
+| Styling         | Tailwind CSS v4 (`@theme inline` tokens)      |
+| Animation       | Framer Motion (respects reduced motion)       |
+| Fonts           | Clash Display, Geist, Geist Mono              |
+| Icons           | lucide-react                                  |
 
 ## Getting started
 
@@ -65,25 +65,29 @@ back to a placeholder — everything else on the page works fine.
 
 ```
 app/
-  layout.tsx                     fonts, metadata, cursor + smooth scroll shell
+  data.ts                        ALL site copy: profile, projects, experience, stack
+  layout.tsx                     fonts, metadata, reduced-motion provider
   page.tsx                       section composition
-  globals.css                    Tailwind theme tokens, Lenis + scrollbar styles
+  globals.css                    design tokens (colours, fonts), grain, scrollbar
   opengraph-image.tsx            generated social preview card
   api/spotify/now-playing/       refresh token -> access token -> current track
   components/
-    TitleScreen.tsx              countdown intro overlay, click to dismiss
-    HeroBackground.tsx           hero copy, IST clock, gradient orb + noise
-    FloatingPillNav.tsx          fixed pill nav + resume link
-    MiniBentoGrid.tsx            about blurb + tech-stack bento
-    ProjectSection.tsx           project cards along an animated SVG path
-    LiveStatusFooter.tsx         availability, Spotify card, socials
-    StarryBackground.tsx         Three.js starfield
-    CustomCursor.tsx             custom cursor (fine pointers only)
-    SmoothScroll.tsx             Lenis <-> ScrollTrigger wiring
+    Nav.tsx                      fixed top bar + resume link
+    Hero.tsx                     name, role, tagline, CTAs, IST clock
+    Work.tsx                     projects: pinned horizontal scroll on desktop,
+                                 plain vertical list on phones / reduced motion
+    Experience.tsx               role timeline
+    About.tsx                    about paragraphs + stack columns
+    Contact.tsx                  contact CTA, socials, Spotify, clock
+    NowPlaying.tsx               Spotify card (polls the API route)
+    LocalClock.tsx               IST clock
+    Reveal.tsx                   fade-up-on-scroll wrapper
+    SectionHeading.tsx           "01 / Label" + section title
+    MotionProvider.tsx           MotionConfig reducedMotion="user"
 ```
 
-Content lives inline in the components: projects in `ProjectSection.tsx`, the
-tech grid in `MiniBentoGrid.tsx`, links in `LiveStatusFooter.tsx`.
+To update content, edit `app/data.ts`; the components only handle layout. The
+resume PDF is served from `public/Sanskaar_s_Resume.pdf`.
 
 ## Deploying
 
