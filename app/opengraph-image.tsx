@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-export const alt = "Sanskaar Thukral — AI/ML Engineer"
+export const alt = "Sanskaar Thukral — Forward Deployed Engineer"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
@@ -40,8 +40,8 @@ export default function OpengraphImage() {
                         lineHeight: 1.35,
                     }}
                 >
-                    AI/ML engineer — RAG pipelines, multimodal agents and LLM apps
-                    that hold up in production.
+                    Forward Deployed Engineer — LLM pipelines, automation and
+                    full-stack tools that hold up in production.
                 </div>
             </div>
         ),

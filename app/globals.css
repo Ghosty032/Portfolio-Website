@@ -1,22 +1,48 @@
 @import "tailwindcss";
 
+/* Design tokens: one surface ramp, one accent. */
+@theme inline {
+  --color-ink: #0a0a0b;
+  --color-panel: #111113;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-muted: #8a8a93;
+  --color-soft: #c9c9cf;
+  --color-accent: #2bdace;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-clash);
+}
+
 @layer base {
-
-  html.lenis,
-  html.lenis body {
-    height: auto;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    background: var(--color-ink);
+    color-scheme: dark;
   }
 
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
+  body {
+    background: var(--color-ink);
+    color: #ededef;
+    font-family: var(--font-sans), system-ui, sans-serif;
   }
 
-  .lenis.lenis-stopped {
-    overflow: hidden;
+  ::selection {
+    background: rgb(43 218 206 / 0.3);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 
   ::-webkit-scrollbar {
@@ -28,54 +54,24 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #6b7280;
+    background: #3f3f46;
     border-radius: 9999px;
   }
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Film grain over the whole page; static, so it costs nothing per frame. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-chillax: var(--font-chillax);
-  --font-clash: var(--font-clash);
-  --font-new-title: var(--font-new-title);
-  --font-outfit: var(--font-outfit);
-  --font-plus-jakarta-sans: var(--font-plus-jakarta-sans);
-  --font-pixelify-sans: var(--font-pixelify-sans);
-  --font-stalinist-one: var(--font-stalinist-one);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-/* Hide the native cursor only where the custom one actually renders.
-   Scoped to body so `cursor-pointer` utilities still compute to "pointer",
-   which is what CustomCursor's hover detection reads. */
-@media (pointer: fine) {
-  body {
-    cursor: none;
-  }
-}
-
-/* Equalizer animations */
+/* Spotify equalizer */
 @keyframes equalizer {
-
   0%,
   100% {
     height: 20%;
@@ -88,20 +84,19 @@ body {
 
 .animate-equalizer-1 {
   animation: equalizer 0.6s ease-in-out infinite;
-  animation-delay: 0s;
 }
 
 .animate-equalizer-2 {
-  animation: equalizer 0.8s ease-in-out infinite;
-  animation-delay: 0.1s;
+  animation: equalizer 0.8s ease-in-out infinite 0.1s;
 }
 
 .animate-equalizer-3 {
-  animation: equalizer 0.7s ease-in-out infinite;
-  animation-delay: 0.2s;
+  animation: equalizer 0.7s ease-in-out infinite 0.2s;
 }
 
-.animate-equalizer-4 {
-  animation: equalizer 0.9s ease-in-out infinite;
-  animation-delay: 0.3s;
+@media (prefers-reduced-motion: reduce) {
+  [class*="animate-equalizer"] {
+    animation: none;
+    height: 60%;
+  }
 }
