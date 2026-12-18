@@ -13,6 +13,7 @@ currently playing on Spotify.
 | Language        | TypeScript                                    |
 | Styling         | Tailwind CSS v4 (`@theme inline` tokens)      |
 | Animation       | Framer Motion (respects reduced motion)       |
+| Scroll          | Lenis smooth wheel scrolling (off for reduced motion) |
 | Fonts           | Clash Display, Geist, Geist Mono              |
 | Icons           | lucide-react                                  |
 
@@ -66,7 +67,7 @@ back to a placeholder — everything else on the page works fine.
 ```
 app/
   data.ts                        ALL site copy: profile, projects, experience, stack
-  layout.tsx                     fonts, metadata, reduced-motion provider
+  layout.tsx                     fonts, metadata, smooth scroll, reduced-motion provider
   page.tsx                       section composition
   globals.css                    design tokens (colours, fonts), grain, scrollbar
   opengraph-image.tsx            generated social preview card
@@ -84,6 +85,7 @@ app/
     Reveal.tsx                   fade-up-on-scroll wrapper
     SectionHeading.tsx           "01 / Label" + section title
     MotionProvider.tsx           MotionConfig reducedMotion="user"
+    SmoothScroll.tsx             Lenis: smooth wheel + anchor scrolling
 ```
 
 To update content, edit `app/data.ts`; the components only handle layout. The
