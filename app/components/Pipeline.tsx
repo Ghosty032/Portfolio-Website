@@ -8,7 +8,8 @@ import RepairBot, { type BotMood } from "./RepairBot"
 import { useReduced } from "./useReduced"
 
 type Phase = "running" | "broken" | "fixing" | "fixed" | "done"
-type State = { run: number; flow: number; step: number; phase: Phase }
+// `sabotaged`: the visitor pressed "Break it" during this run
+type State = { run: number; flow: number; step: number; phase: Phase; sabotaged?: boolean }
 
 const PHASE_MS: Record<Phase, number> = { running: 750, broken: 1400, fixing: 2600, fixed: 1000, done: 2800 }
 
@@ -27,14 +28,22 @@ const nodesOf = (flow: number) => {
 const start = (run: number, flow: number): State => ({ run, flow, step: 0, phase: "running" })
 
 function next(s: State): State {
+    const last = nodesOf(s.flow).length - 1
     if (s.phase === "done") return start(s.run + 1, (s.flow + 1) % pipelines.length)
     if (s.phase === "broken") return { ...s, phase: "fixing" }
     if (s.phase === "fixing") return { ...s, phase: "fixed" }
-    if (s.phase === "running" && breaks(s.run) && s.step === pipelines[s.flow].failure.stage) {
+    if (s.phase === "running" && !s.sabotaged && breaks(s.run) && s.step === pipelines[s.flow].failure.stage) {
         return { ...s, phase: "broken" }
     }
-    const step = s.step + 1
-    return { ...s, step, phase: step === nodesOf(s.flow).length - 1 ? "done" : "running" }
+    // A finished run can be broken by hand, so the last step may need repairing too
+    const step = Math.min(s.step + 1, last)
+    return { ...s, step, phase: step === last ? "done" : "running" }
+}
+
+// Breaks whichever step the run is on. Ignored while a repair is under way.
+function sabotage(s: State): State {
+    if (s.phase !== "running" && s.phase !== "done") return s
+    return { ...s, step: Math.max(1, s.step), phase: "broken", sabotaged: true }
 }
 
 // Half of the dotted link between two nodes. Green dots fill in left to right as
@@ -53,7 +62,7 @@ function LinkHalf({ side, filled, broken }: { side: "left" | "right"; filled: bo
 }
 
 // The hero's live diagram: real workflows running left to right. Now and then a
-// run breaks and the robot repairs it. Reduced motion shows finished runs only.
+// run breaks, or the visitor breaks it, and the robot repairs it. Reduced motion shows finished runs only.
 // Narrow screens scroll the track sideways to follow the active step.
 export default function Pipeline() {
     const rootRef = useRef<HTMLDivElement>(null)
@@ -68,6 +77,7 @@ export default function Pipeline() {
     const step = reduced ? nodes.length - 1 : state.step
     const phase = reduced ? "done" : state.phase
     const running = visible && !paused && !reduced
+    const repairing = phase !== "running" && phase !== "done"
     const down = phase === "broken" || phase === "fixing"
 
     useEffect(() => {
@@ -92,9 +102,9 @@ export default function Pipeline() {
 
     const status = {
         running: "Running",
-        broken: failure.error,
+        broken: state.sabotaged ? "Hey, you broke it" : failure.error,
         fixing: "Repair bot on it",
-        fixed: failure.fix,
+        fixed: state.sabotaged ? "Good as new" : failure.fix,
         done: "Completed",
     }[phase]
 
@@ -104,7 +114,7 @@ export default function Pipeline() {
 
     return (
         <div ref={rootRef} data-phase={phase} className="w-full font-mono text-xs">
-            <div className="flex flex-wrap items-center gap-x-4">
+            <div className="flex flex-wrap items-center gap-x-3 sm:gap-x-4">
                 <div className="-ml-2 flex" role="group" aria-label="Choose a workflow">
                     {pipelines.map((p, i) => (
                         <button
@@ -120,7 +130,7 @@ export default function Pipeline() {
                 </div>
                 <p
                     aria-hidden="true"
-                    className={`flex items-center gap-2 transition-colors duration-300 max-sm:order-last max-sm:w-full ${down ? "text-danger" : "text-ok"}`}
+                    className={`flex items-center gap-2 transition-colors duration-300 max-sm:order-2 max-sm:basis-[60%] ${down ? "text-danger" : "text-ok"}`}
                 >
                     <span className="h-2 w-2 rounded-full bg-current" />
                     {status}
@@ -128,15 +138,31 @@ export default function Pipeline() {
                 {!reduced && (
                     <button
                         type="button"
+                        aria-disabled={repairing}
+                        onClick={() => {
+                            setPaused(false)
+                            setState(sabotage)
+                        }}
+                        className={`ml-auto rounded-full border px-3 py-1.5 transition max-sm:order-3 ${repairing ? "border-line text-muted opacity-50" : "border-white/20 text-soft hover:border-danger hover:text-danger active:scale-95"}`}
+                    >
+                        Break it
+                    </button>
+                )}
+                {!reduced && (
+                    <button
+                        type="button"
                         aria-label={paused ? "Play animation" : "Pause animation"}
                         onClick={() => setPaused((p) => !p)}
-                        className="ml-auto rounded-md p-2 text-muted transition-colors hover:text-white"
+                        className="rounded-md p-2 text-muted max-sm:order-1 max-sm:ml-auto sm:-ml-2 transition-colors hover:text-white"
                     >
                         {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
                     </button>
                 )}
             </div>
 
+            <p className="sr-only" role="status">
+                {state.sabotaged && status}
+            </p>
             <p className="sr-only">
                 {name} workflow: {nodes.map((n) => (n.detail ? `${n.label} (${n.detail})` : n.label)).join(", then ")}.
             </p>
@@ -155,7 +181,7 @@ export default function Pipeline() {
                     </div>
 
                     {/* Keyed so a new run starts clean instead of rewinding */}
-                    <ol key={state.run} className="grid grid-cols-7">
+                    <ol key={state.run} className="grid min-h-[5.75rem] grid-cols-7 xl:min-h-0">
                         {nodes.map((n, i) => {
                             const here = i === step
                             const broken = here && down

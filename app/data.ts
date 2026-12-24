@@ -61,7 +61,7 @@ export const pipelines: Pipeline[] = [
     },
     {
         name: "News",
-        input: { title: "3 news sources", detail: "polled every 30 minutes" },
+        input: { title: "3 news sources", detail: "every 30 minutes" },
         stages: [
             { label: "Collect headlines", tool: "n8n" },
             { label: "Sort into 6 sectors" },
@@ -162,50 +162,179 @@ export const experience: Role[] = [
     },
 ]
 
-// Skills shown with a real example. Names that also appear in `stack` are left
-// out of the "also in the toolbox" list.
-const durbeen = { label: "Durbeen Fintech", href: "#experience" }
+// Skill cards. The number on each card is how many examples it has (1 to 4; 1 is an ace).
+export const suits = {
+    ai: { label: "AI", color: "#cc2a1c" },
+    automation: { label: "Automation", color: "#cc2a1c" },
+    backend: { label: "Backend", color: "#1c1c20" },
+    languages: { label: "Languages", color: "#1c1c20" },
+}
 
-export const skills: { name: string; use: string; where: { label: string; href: string } }[] = [
+const places = {
+    durbeen: { label: "Durbeen Fintech", href: "#experience" },
+    nexedge: { label: "NexEdge", href: "#experience" },
+    vaultflow: { label: "VaultFlow.ai", href: "#work" },
+    fashar: { label: "FashAr-V2", href: "#work" },
+    oct: { label: "Retinal OCT", href: "#work" },
+    linkedin: { label: "LinkedIn Automation", href: "#work" },
+    site: { label: "Source code", href: "https://github.com/Ghosty032/Portfolio-Website" },
+}
+
+export type Skill = {
+    name: string
+    suit: keyof typeof suits
+    examples: { title: string; text: string; where: { label: string; href: string } }[]
+}
+
+// Names that also appear in `stack` are left out of the "also in the toolbox" list.
+export const skills: Skill[] = [
     {
         name: "n8n",
-        use: "Pulls monthly factsheets from 34 fund house websites and splits them into a PDF per fund.",
-        where: durbeen,
+        suit: "automation",
+        examples: [
+            {
+                title: "Factsheet bot",
+                text: "Pulls monthly factsheets from 34 fund house websites and splits them into a PDF per fund.",
+                where: places.durbeen,
+            },
+            {
+                title: "News digests",
+                text: "Checks 3 sources every 30 minutes and sends the team a digest twice a day.",
+                where: places.durbeen,
+            },
+            {
+                title: "LinkedIn posts",
+                text: "Schedules AI news posts, from headline to published.",
+                where: places.linkedin,
+            },
+        ],
+    },
+    {
+        name: "Python",
+        suit: "languages",
+        examples: [
+            {
+                title: "Calculation engine",
+                text: "The source of truth for every figure in a financial planning platform.",
+                where: places.durbeen,
+            },
+            {
+                title: "Data scraper",
+                text: "Collects live financial data that used to be gathered by hand.",
+                where: places.nexedge,
+            },
+            {
+                title: "Eye scan model",
+                text: "Sorts retinal scans by condition with 92% accuracy.",
+                where: places.oct,
+            },
+            {
+                title: "News scraper",
+                text: "Finds the AI stories that become LinkedIn posts.",
+                where: places.linkedin,
+            },
+        ],
     },
     {
         name: "NVIDIA NIM",
-        use: "Runs one model that reads uploaded portfolio statements and a larger one that writes the report.",
-        where: durbeen,
+        suit: "ai",
+        examples: [
+            {
+                title: "Portfolio reports",
+                text: "One model reads uploaded statements, and a larger one writes the report.",
+                where: places.durbeen,
+            },
+            {
+                title: "Diagram reader",
+                text: "Turns diagrams and image-only slides into searchable topics.",
+                where: places.vaultflow,
+            },
+            {
+                title: "Clothing reader",
+                text: "Picks out the clothes in an uploaded photo.",
+                where: places.fashar,
+            },
+        ],
+    },
+    {
+        name: "RAG",
+        suit: "ai",
+        examples: [
+            {
+                title: "Study roadmap",
+                text: "Finds the same idea across course files, even under different names.",
+                where: places.vaultflow,
+            },
+            {
+                title: "Outfit search",
+                text: "Finds matching clothes in a live catalog.",
+                where: places.fashar,
+            },
+        ],
     },
     {
         name: "FastAPI",
-        use: "Powers the backend of a financial planning platform with 5 calculators, used by the team in-house.",
-        where: durbeen,
+        suit: "backend",
+        examples: [
+            {
+                title: "Planning platform",
+                text: "The backend for 5 financial calculators, used in-house.",
+                where: places.durbeen,
+            },
+            {
+                title: "VaultFlow",
+                text: "Takes in course files and serves the finished roadmap.",
+                where: places.vaultflow,
+            },
+            {
+                title: "FashAr",
+                text: "Connects the photo, the models and the catalog.",
+                where: places.fashar,
+            },
+        ],
     },
     {
         name: "TypeScript",
-        use: "Runs those calculations in the browser, tested against the Python version so the figures always match.",
-        where: durbeen,
+        suit: "languages",
+        examples: [
+            {
+                title: "Browser calculations",
+                text: "The Python engine, rebuilt for the browser and tested so the figures always match.",
+                where: places.durbeen,
+            },
+            {
+                title: "This website",
+                text: "Everything you're looking at, including the robot.",
+                where: places.site,
+            },
+        ],
     },
     {
-        name: "GitHub Actions",
-        use: "Tests every change to the planning platform before it goes live.",
-        where: durbeen,
-    },
-    {
-        name: "pgvector",
-        use: "Finds the same idea across course files, even when each one calls it something different.",
-        where: { label: "VaultFlow.ai", href: "#work" },
+        name: "Docker",
+        suit: "backend",
+        examples: [
+            {
+                title: "Factsheet bot",
+                text: "Runs its 4 services together as one stack.",
+                where: places.durbeen,
+            },
+            {
+                title: "News digests",
+                text: "Packages the whole news pipeline.",
+                where: places.durbeen,
+            },
+        ],
     },
     {
         name: "LangGraph",
-        use: "Breaks an AI stylist into single-job steps, so it recommends outfits instead of making small talk.",
-        where: { label: "FashAr-V2", href: "#work" },
-    },
-    {
-        name: "TensorFlow",
-        use: "Trained a model that sorts eye scans by condition with 92% accuracy.",
-        where: { label: "Retinal OCT", href: "#work" },
+        suit: "ai",
+        examples: [
+            {
+                title: "AI stylist",
+                text: "Breaks the job into single steps, so it recommends outfits instead of making small talk.",
+                where: places.fashar,
+            },
+        ],
     },
 ]
 

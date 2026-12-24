@@ -165,3 +165,18 @@
     height: 60%;
   }
 }
+
+/* Skill cards sway on screens with no cursor to lean towards */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+    .card-sway {
+        animation: card-sway 5s ease-in-out infinite alternate;
+    }
+}
+@keyframes card-sway {
+    from {
+        transform: rotateX(3deg) rotateY(-8deg);
+    }
+    to {
+        transform: rotateX(-3deg) rotateY(8deg);
+    }
+}

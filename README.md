@@ -2,7 +2,7 @@
 
 Personal portfolio site for Sanskaar Thukral — a single scrolling page: a
 name-first hero, projects shown as animated demos, an experience
-timeline, an about/stack section, and a contact footer that shows what's
+timeline, skills with real examples, an about section, and a contact footer that shows what's
 currently playing on Spotify.
 
 ## Stack
@@ -79,14 +79,19 @@ app/
     MobileMenu.tsx               section links menu on phones
     Hero.tsx                     name, role, tagline, CTAs, IST clock
     HeroGrid.tsx                 hero grid that lights up around the cursor
-    Pipeline.tsx                 animated workflow diagram in the hero
+    Pipeline.tsx                 animated workflow diagram in the hero, with a
+                                 "Break it" button
     RepairBot.tsx                robot that fixes the pipeline when a run breaks
     Work.tsx                     project picker with an animated demo per project
     demos.tsx                    animated illustrations for individual projects
     flow.tsx                     step nodes and dotted lines for the hero pipeline
     useReduced.ts                reduced-motion hook
     Experience.tsx               role timeline
-    About.tsx                    about paragraphs + stack columns
+    Skills.tsx                   skills section: the cards + the rest of the stack
+    SkillCards.tsx               skills dealt as playing cards; each deals its examples
+    cardGradient.ts              the moving gradient on the card backs (WebGL)
+    Suit.tsx                     hearts, diamonds, spades and clubs
+    About.tsx                    about paragraphs + education
     Contact.tsx                  contact CTA, socials, Spotify, clock
     NowPlaying.tsx               Spotify card (polls the API route)
     LocalClock.tsx               IST clock

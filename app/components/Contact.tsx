@@ -21,7 +21,7 @@ export default function Contact() {
             <div className="relative mx-auto max-w-6xl px-6 pt-24 md:pt-32">
                 <Reveal>
                     <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
-                        <span className="text-accent">04</span> / Contact
+                        <span className="text-accent">05</span> / Contact
                     </p>
                     <h2 className="mt-4 font-display text-5xl md:text-8xl font-semibold leading-[0.95] tracking-tight text-white">
                         Let&apos;s build something
