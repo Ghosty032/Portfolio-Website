@@ -54,7 +54,7 @@ export function Shine({ mirrored = false }: { mirrored?: boolean }) {
 export function CardBack({ canvasRef }: { canvasRef: React.Ref<HTMLCanvasElement> }) {
     return (
         <span className="absolute inset-0 rounded-[5.5%/4%] bg-[#f6f1e7] p-[4.5%] shadow-[0_2px_14px_rgb(0_0_0/0.35)] [backface-visibility:hidden] [transform:translateZ(2px)]">
-            <span className="relative block h-full w-full overflow-hidden rounded-[4%/2.8%] bg-[linear-gradient(135deg,#f04d21,#09090b_55%,#0db3a8)]">
+            <span className="relative block h-full w-full overflow-hidden rounded-[4%/2.8%] bg-[linear-gradient(135deg,#e0182a,#09090b_55%,#2152f2)]">
                 <canvas ref={canvasRef} width={150} height={210} className="absolute inset-0 h-full w-full" />
                 <span className="absolute inset-[4%] rounded-[3%/2%] border border-[#f6f1e7]/45" />
             </span>

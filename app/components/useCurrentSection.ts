@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 
-const IDS = ["top", "work", "experience", "skills", "about", "contact"]
+const IDS = ["top", "experience", "work", "skills", "about", "contact"]
 
 // The id of the section in the middle of the screen
 export function useCurrentSection() {
@@ -13,9 +13,16 @@ export function useCurrentSection() {
             const section = document.getElementById(id)?.closest("section, footer")
             if (section) ids.set(section, id)
         }
+        // Sheets overlap while one covers another: the later one is on top
+        const inView = new Set<string>()
         const io = new IntersectionObserver(
             (entries) => {
-                for (const e of entries) if (e.isIntersecting) setCurrent(ids.get(e.target) ?? "top")
+                for (const e of entries) {
+                    const id = ids.get(e.target)
+                    if (id) inView[e.isIntersecting ? "add" : "delete"](id)
+                }
+                const last = IDS.findLast((id) => inView.has(id))
+                if (last) setCurrent(last)
             },
             { rootMargin: "-50% 0px -50% 0px" },
         )

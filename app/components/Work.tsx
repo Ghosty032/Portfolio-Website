@@ -25,8 +25,8 @@ export default function Work() {
     }
 
     return (
-        <section id="work" className="mx-auto max-w-6xl px-6 py-24 [overflow-anchor:none] md:py-32">
-            <SectionHeading index="01" label="Selected work" title="Things I've built outside the day job." />
+        <div className="mx-auto max-w-6xl px-6 py-24 [overflow-anchor:none] md:py-32">
+            <SectionHeading index="02" label="Selected work" title="Things I've built outside the day job." />
 
             <Reveal className="grid border-t border-line lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[repeat(4,auto)_1fr] lg:gap-x-12 lg:border-t-0">
                 {projects.map((p, i) => (
@@ -41,7 +41,7 @@ export default function Work() {
                     More on GitHub <ArrowUpRight className="h-4 w-4" />
                 </a>
             </Reveal>
-        </section>
+        </div>
     )
 }
 

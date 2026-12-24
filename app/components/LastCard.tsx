@@ -217,8 +217,8 @@ function Face({ copied, emailRef, onCopy }: { copied: boolean; emailRef: React.R
     return (
         <div className="absolute inset-0 rounded-[5.5%/4%] bg-[#f6f1e7] text-ink shadow-[0_8px_50px_rgb(0_0_0/0.45)] [container-type:inline-size]">
             <Shine mirrored />
-            <JokerIndex className="left-[4.5%] top-[4%] text-[#cc2a1c]" />
-            <JokerIndex className="bottom-[4%] right-[4.5%] rotate-180 text-[#cc2a1c]" />
+            <JokerIndex className="left-[4.5%] top-[4%] text-[#c8102e]" />
+            <JokerIndex className="bottom-[4%] right-[4.5%] rotate-180 text-[#c8102e]" />
             <div className="absolute inset-0 flex flex-col items-center px-[13cqw] pb-[6cqw] pt-[8cqw] text-center">
                 <JokerBot excited={copied} className="w-[50cqw]" />
                 <p className="mt-[4.5cqw] whitespace-nowrap font-display text-[7.8cqw] font-semibold leading-none tracking-tight">{profile.name}</p>
@@ -229,7 +229,7 @@ function Face({ copied, emailRef, onCopy }: { copied: boolean; emailRef: React.R
                     data-cursor={copied ? "Copied" : "Copy"}
                     onClick={onCopy}
                     aria-label={`Copy ${profile.email}`}
-                    className="mt-[5.5cqw] flex w-full items-center justify-center gap-[2cqw] rounded-full bg-ink px-[3cqw] py-[3cqw] text-[4.7cqw] font-medium leading-none text-white transition-colors hover:bg-[#cc2a1c]"
+                    className="mt-[5.5cqw] flex w-full items-center justify-center gap-[2cqw] rounded-full bg-ink px-[3cqw] py-[3cqw] text-[4.7cqw] font-medium leading-none text-white transition-colors hover:bg-[#c8102e]"
                 >
                     {copied ? (
                         <>
@@ -248,7 +248,7 @@ function Face({ copied, emailRef, onCopy }: { copied: boolean; emailRef: React.R
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group/link inline-flex items-center gap-[2cqw] py-[1.5cqw] transition-colors hover:text-[#cc2a1c]"
+                                className="group/link inline-flex items-center gap-[2cqw] py-[1.5cqw] transition-colors hover:text-[#c8102e]"
                             >
                                 <Icon className="h-[1.25em] w-[1.25em] shrink-0" aria-hidden="true" />
                                 <span className="underline decoration-ink/30 underline-offset-4 group-hover/link:decoration-current">{label}</span>

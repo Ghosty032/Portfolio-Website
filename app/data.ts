@@ -8,10 +8,6 @@ export const profile = {
     location: "New Delhi, India",
     tagline:
         "I build LLM pipelines, automation and full-stack tools that hold up in production, and that the people using them actually rely on.",
-    about: [
-        "I like building AI things that don't fall apart in production. As a Forward Deployed Engineer at Durbeen Fintech, I work next to the teams who use what I ship: analysts, relationship managers, the social team.",
-        "Most of my work is turning a manual workflow into a system: a 5-stage LLM pipeline that narrates a portfolio, a bot that pulls factsheets from 34 fund houses, a calculation engine that has to show the same figures on client and server.",
-    ],
     current: "Durbeen Fintech",
     email: "tsanskaar@gmail.com",
     resume: "/Sanskaar_s_Resume.pdf",
@@ -22,6 +18,55 @@ export const profile = {
         spotify: "https://open.spotify.com/user/31qkqkos5gd5ludcxqaaomimhad4",
     },
 }
+
+// The About section streams these in order, like an AI model answering.
+// `first` is written, then deleted and replaced by `text`. Keep it the shorter of the two.
+export type AboutPart = string | { text: string; first?: string; href?: string }
+
+export const aboutChat: { ask: string; answer: AboutPart[] }[] = [
+    {
+        ask: "who is sanskaar?",
+        answer: ["I build AI ", { text: "systems", first: "demos" }, " that don't fall apart in production."],
+    },
+    {
+        ask: "what does a forward deployed engineer do?",
+        answer: [
+            "I work next to the people who use what I ship: ",
+            { text: "analysts, relationship managers, the social team" },
+            ". I find the part of their day that's still done by hand and turn it into a system.",
+        ],
+    },
+    {
+        ask: "give me an example",
+        answer: [
+            "A bot that pulls factsheets from ",
+            { text: "34 fund houses" },
+            ", so nobody has to open 34 websites. And a ",
+            { text: "5-stage pipeline" },
+            " that reads a portfolio and writes the report.",
+        ],
+    },
+    {
+        ask: "and outside the day job?",
+        answer: [
+            "More building. ",
+            { text: "A study companion, an AI stylist and a model that reads eye scans", href: "#work" },
+            ".",
+        ],
+    },
+    {
+        ask: "what did you study?",
+        answer: ["B.Tech in Electronics & Communication with a ", { text: "minor in AI" }, ", MAIT, 2026."],
+    },
+    {
+        ask: "wait, is this a real AI?",
+        answer: [
+            "No, it's a script. The stutters are on purpose. ",
+            { text: "The real me is one card away", href: "#contact" },
+            ".",
+        ],
+    },
+]
 
 export type Pipeline = {
     name: string
@@ -165,8 +210,8 @@ export const experience: Role[] = [
 
 // Skill cards. The number on each card is how many examples it has (1 to 4; 1 is an ace).
 export const suits = {
-    ai: { label: "AI", color: "#cc2a1c" },
-    automation: { label: "Automation", color: "#cc2a1c" },
+    ai: { label: "AI", color: "#c8102e" },
+    automation: { label: "Automation", color: "#c8102e" },
     backend: { label: "Backend", color: "#1c1c20" },
     languages: { label: "Languages", color: "#1c1c20" },
 }

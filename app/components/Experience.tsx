@@ -4,8 +4,8 @@ import SectionHeading from "./SectionHeading"
 
 export default function Experience() {
     return (
-        <section id="experience" className="mx-auto max-w-6xl px-6 py-24 md:py-32">
-            <SectionHeading index="02" label="Experience" title="Where I've shipped." />
+        <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
+            <SectionHeading index="01" label="Experience" title="Where I've shipped." />
 
             <ol className="border-t border-line">
                 {experience.map((role) => (
@@ -51,6 +51,6 @@ export default function Experience() {
                     </li>
                 ))}
             </ol>
-        </section>
+        </div>
     )
 }

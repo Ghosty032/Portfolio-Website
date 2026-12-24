@@ -5,7 +5,7 @@ import { useInView } from "framer-motion"
 import { runCardGradient } from "./cardGradient"
 import { useReduced } from "./useReduced"
 
-// The card gradient in red and blue, behind the hero. Brightest on the
+// The card gradient, darker, behind the hero. Brightest on the
 // right, and faded to black behind the small text and the pipeline.
 export default function HeroGradient() {
     const ref = useRef<HTMLCanvasElement>(null)

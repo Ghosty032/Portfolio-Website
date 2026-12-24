@@ -29,15 +29,16 @@ export default async function OpengraphImage() {
                     padding: "72px 80px 64px",
                     color: "#ffffff",
                     backgroundColor: INK,
-                    backgroundImage: "linear-gradient(180deg, #12312f 0%, #0a0a0b 62%)",
+                    backgroundImage:
+                        "radial-gradient(ellipse 760px 520px at 1200px 0px, rgba(33,82,242,0.55), rgba(33,82,242,0)), radial-gradient(ellipse 760px 420px at 0px 630px, rgba(224,24,42,0.5), rgba(224,24,42,0))",
                 }}
             >
                 <div style={{ display: "flex", flexDirection: "column" }}>
                     <div style={{ display: "flex", fontFamily: "Clash", fontSize: 122, letterSpacing: -3, lineHeight: 1 }}>
                         {profile.name}
-                        <span style={{ color: "#ff6a3d" }}>.</span>
+                        <span style={{ color: "#ff5c7a" }}>.</span>
                     </div>
-                    <div style={{ display: "flex", fontSize: 42, marginTop: 34, color: "#ff6a3d" }}>{profile.role}</div>
+                    <div style={{ display: "flex", fontSize: 42, marginTop: 34, color: "#ff5c7a" }}>{profile.role}</div>
                     <div style={{ display: "flex", fontSize: 36, marginTop: 14, color: "#c9c9cf" }}>
                         LLM pipelines, automation and full-stack tools
                     </div>

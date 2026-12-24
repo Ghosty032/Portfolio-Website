@@ -4,9 +4,9 @@ export default function JokerBot({ excited, className }: { excited: boolean; cla
         <svg viewBox="0 0 120 112" aria-hidden="true" className={`overflow-visible ${className}`} strokeLinecap="round" strokeLinejoin="round">
             <g className={excited ? "animate-hop" : ""}>
                 <g stroke="#1c1c20" strokeWidth="3.5">
-                    {/* Hat: orange on the left, teal on the right, ink point in the middle */}
-                    <path d="M34 50C32 32 24 24 10 30c4-18 28-24 42-6l8 26Z" fill="#e4502f" />
-                    <path d="M86 50c2-18 10-26 24-20-4-18-28-24-42-6l-8 26Z" fill="#12a196" />
+                    {/* Hat: red on the left, blue on the right, ink point in the middle */}
+                    <path d="M34 50C32 32 24 24 10 30c4-18 28-24 42-6l8 26Z" fill="#e0182a" />
+                    <path d="M86 50c2-18 10-26 24-20-4-18-28-24-42-6l-8 26Z" fill="#2152f2" />
                     <path d="M44 50C46 32 52 20 60 6c8 14 14 26 16 44Z" fill="#1c1c20" />
                     <circle cx="10" cy="32" r="5" fill="#f5b63f" />
                     <circle cx="110" cy="32" r="5" fill="#f5b63f" />
@@ -27,8 +27,8 @@ export default function JokerBot({ excited, className }: { excited: boolean; cla
                     <path d="M42 63q4.500-6 9 0M69 63q4.500-6 9 0" fill="none" />
                     <path d={excited ? "M52 70q8 9 16 0Z" : "M53 71q7 5 14 0"} fill={excited ? "#1c1c20" : "none"} />
                 </g>
-                <circle cx="39" cy="70" r="3" fill="#e4502f" opacity="0.5" />
-                <circle cx="81" cy="70" r="3" fill="#e4502f" opacity="0.5" />
+                <circle cx="39" cy="70" r="3" fill="#e0182a" opacity="0.5" />
+                <circle cx="81" cy="70" r="3" fill="#e0182a" opacity="0.5" />
             </g>
         </svg>
     )

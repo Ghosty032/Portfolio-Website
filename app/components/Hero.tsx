@@ -7,7 +7,7 @@ import Pipeline from "./Pipeline"
 
 export default function Hero() {
     return (
-        <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
+        <div className="relative flex min-h-[100svh] flex-col overflow-hidden">
             <HeroGradient />
             <HeroGrid />
 
@@ -62,7 +62,7 @@ export default function Hero() {
                 <span className="md:hidden">{profile.location} · <LocalClock /></span>
                 <span className="ml-auto hidden sm:inline">Scroll ↓</span>
             </div>
-        </section>
+        </div>
     )
 }
 

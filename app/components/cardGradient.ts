@@ -1,4 +1,4 @@
-// The moving orange, black and teal gradient on the cards and behind the hero.
+// The moving red, black and blue gradient on the cards and behind the hero.
 // It's drawn once, small, and each card copies the piece it is lying on.
 
 const VERTEX = `
@@ -10,36 +10,35 @@ precision highp float;
 uniform vec2 size;   // canvas size in pixels
 uniform float unit;  // pixels per card height
 uniform float t;
-uniform float hero;  // 1 for the hero's red and blue, 0 for the cards
+uniform float hero;  // 1 for the darker hero version, 0 for the cards
 void main() {
     vec2 p = gl_FragCoord.xy / unit * 1.7;
     for (float i = 1.0; i < 4.0; i++) {
         p.x += 0.75 / i * sin(i * 1.3 * p.y + t * 0.45 + i);
         p.y += 0.75 / i * cos(i * 1.2 * p.x + t * 0.35);
     }
-    // One field from -1 to 1. Orange sits at one end and teal at the other, so
-    // there is always black between them and they never mix to brown.
+    // One field from -1 to 1. Red sits at one end and blue at the other, so there
+    // is always black between them and they never mix to purple.
     float f = sin(p.x + p.y) + 0.12;
     float fold = 0.78 + 0.22 * cos(p.x * 1.4 - p.y);
-    vec3 orange = vec3(0.94, 0.30, 0.13);
-    vec3 peach = vec3(1.0, 0.62, 0.36);
-    vec3 teal = vec3(0.05, 0.70, 0.66);
+    vec3 red = vec3(0.88, 0.09, 0.16);
+    vec3 light = vec3(1.0, 0.36, 0.36);
+    vec3 blue = vec3(0.13, 0.32, 0.95);
     vec3 c = vec3(0.035, 0.035, 0.045);
     if (hero > 0.5) {
-        // Red on one side and a tint of blue on the other, with black between so
-        // they don't mix to purple. Pulled towards black on the left, and all over
-        // on phones, where the text is.
+        // More black, and only a tint of blue. Pulled towards black on the left,
+        // and all over on phones, where the text is.
         vec2 at = gl_FragCoord.xy / size;
         float wide = step(size.y, size.x);
         f -= mix(0.62 + 0.3 * (1.0 - at.x), 1.0 - smoothstep(0.3, 0.92, at.x), wide) - 0.05;
         c = mix(c, vec3(0.34, 0.02, 0.06), smoothstep(-0.1, 0.4, f));
-        c = mix(c, vec3(0.88, 0.09, 0.16), smoothstep(0.25, 0.8, f) * fold);
-        c = mix(c, vec3(1.0, 0.36, 0.36), smoothstep(0.8, 1.12, f) * 0.6 * fold);
-        c = mix(c, vec3(0.13, 0.32, 0.95), smoothstep(-0.95, -0.55, f) * (1.0 - smoothstep(-0.5, -0.2, f)) * 0.75 * smoothstep(0.2, 0.8, at.x));
+        c = mix(c, red, smoothstep(0.25, 0.8, f) * fold);
+        c = mix(c, light, smoothstep(0.8, 1.12, f) * 0.6 * fold);
+        c = mix(c, blue, smoothstep(-0.95, -0.55, f) * (1.0 - smoothstep(-0.5, -0.2, f)) * 0.75 * smoothstep(0.2, 0.8, at.x));
     } else {
-        c = mix(c, orange, smoothstep(-0.05, 0.6, f) * fold);
-        c = mix(c, peach, smoothstep(0.75, 1.12, f) * 0.75 * fold);
-        c = mix(c, teal, smoothstep(0.3, 0.88, -f) * fold);
+        c = mix(c, red, smoothstep(-0.05, 0.6, f) * fold);
+        c = mix(c, light, smoothstep(0.75, 1.12, f) * 0.75 * fold);
+        c = mix(c, blue, smoothstep(0.3, 0.88, -f) * fold);
     }
     gl_FragColor = vec4(c, 1.0);
 }`
@@ -115,7 +114,7 @@ export function runCardGradient({
     height: number
     unit: number
     speed?: number
-    // Red and blue instead of orange and teal
+    // The darker version, with room for text
     hero?: boolean
     // Draw one frame and stop
     still?: boolean

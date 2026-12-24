@@ -8,8 +8,8 @@ import { useCurrentSection } from "./useCurrentSection"
 
 const columns = [
     [
-        { href: "#work", label: "Work" },
         { href: "#experience", label: "Experience" },
+        { href: "#work", label: "Work" },
         { href: "#skills", label: "Skills" },
     ],
     [
@@ -26,13 +26,21 @@ const subscribe = (onChange: () => void) => {
     return () => window.removeEventListener("scroll", onChange)
 }
 
+// Whether an off-white sheet is behind the buttons, which sit about 34px down
+const overPaper = () => {
+    const sheet = document.querySelector("[data-paper]")
+    const next = sheet?.nextElementSibling
+    return !!sheet && sheet.getBoundingClientRect().top < 34 && !(next && next.getBoundingClientRect().top < 34)
+}
+
 const corner = "pointer-events-auto flex h-11 items-center rounded-full transition-colors duration-300"
-const pill = "border border-white/12 bg-ink/80 px-4 text-white backdrop-blur-md"
+const pill = "border border-white/12 px-4 text-white backdrop-blur-md"
 
 // At the top of the page: link columns on wider screens. Further down, and
 // always on phones: name, resume and a round button that slides the menu down.
 export default function Nav() {
     const scrolled = useSyncExternalStore(subscribe, () => window.scrollY > SCROLLED, () => false)
+    const onPaper = useSyncExternalStore(subscribe, overPaper, () => false)
     const [open, setOpen] = useState(false)
     const current = useCurrentSection()
     const buttonRef = useRef<HTMLButtonElement>(null)
@@ -69,7 +77,7 @@ export default function Nav() {
                     <a
                         href="#top"
                         onClick={() => setOpen(false)}
-                        className={`${corner} ${pill} mr-auto font-display font-semibold tracking-tight hover:border-white/30`}
+                        className={`${corner} ${pill} ${onPaper && !open ? "bg-ink" : "bg-ink/80"} mr-auto font-display font-semibold tracking-tight hover:border-white/30`}
                     >
                         Sanskaar<span className="text-accent">.</span>
                     </a>
@@ -77,7 +85,7 @@ export default function Nav() {
                         href={profile.resume}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`${corner} ${pill} text-sm hover:bg-white hover:text-ink`}
+                        className={`${corner} ${pill} ${onPaper && !open ? "bg-ink" : "bg-ink/80"} text-sm hover:bg-white hover:text-ink`}
                     >
                         Resume
                     </a>
@@ -88,12 +96,12 @@ export default function Nav() {
                         aria-controls="menu"
                         aria-label={open ? "Close menu" : "Open menu"}
                         onClick={() => setOpen((o) => !o)}
-                        className={`${corner} group relative w-11 bg-white hover:bg-accent`}
+                        className={`${corner} group relative w-11 hover:bg-accent ${onPaper && !open ? "bg-ink text-white hover:text-ink" : "bg-white text-ink"}`}
                     >
                         {["-translate-y-[3.5px]", "translate-y-[3.5px]"].map((offset, i) => (
                             <span
                                 key={offset}
-                                className={`absolute left-1/2 top-1/2 -ml-2 -mt-px h-0.5 w-4 rounded-full bg-ink transition-[translate,rotate] duration-300 motion-reduce:transition-none ${open ? (i ? "-rotate-45" : "rotate-45") : offset}`}
+                                className={`absolute left-1/2 top-1/2 -ml-2 -mt-px h-0.5 w-4 rounded-full bg-current transition-[translate,rotate] duration-300 motion-reduce:transition-none ${open ? (i ? "-rotate-45" : "rotate-45") : offset}`}
                             />
                         ))}
                     </button>
@@ -108,7 +116,7 @@ export default function Nav() {
                     id="menu"
                     aria-label="Menu"
                     inert={!open}
-                    className={`fixed inset-x-0 top-0 z-[51] max-h-svh overflow-y-auto border-b border-line bg-ink bg-[radial-gradient(ellipse_60%_90%_at_0%_110%,rgb(240_77_33/0.55),transparent),radial-gradient(ellipse_50%_80%_at_100%_-10%,rgb(13_179_168/0.4),transparent)] text-white transition-[translate,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? "" : "invisible -translate-y-full"}`}
+                    className={`fixed inset-x-0 top-0 z-[51] max-h-svh overflow-y-auto border-b border-line bg-ink bg-[radial-gradient(ellipse_60%_90%_at_0%_110%,rgb(224_24_42/0.5),transparent),radial-gradient(ellipse_50%_80%_at_100%_-10%,rgb(33_82_242/0.45),transparent)] text-white transition-[translate,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${open ? "" : "invisible -translate-y-full"}`}
                 >
                     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-6 px-6 pb-10 pt-24 md:grid-cols-[1fr_1fr_0.9fr] md:pb-14 md:pt-28">
                         {columns.map((items) => (
