@@ -20,6 +20,58 @@ export const profile = {
     },
 }
 
+export type Pipeline = {
+    name: string
+    input: { title: string; detail: string }
+    stages: { label: string; tool?: string }[]
+    output: { title: string; detail: string }
+    // What goes wrong when the animation breaks this run. stage counts from 1.
+    failure: { stage: number; error: string; fix: string }
+}
+
+// Animated in the hero. The layout expects exactly 5 stages each.
+export const pipelines: Pipeline[] = [
+    {
+        name: "Factsheets",
+        input: { title: "34 fund house sites", detail: "no usable APIs" },
+        stages: [
+            { label: "Start monthly run", tool: "n8n" },
+            { label: "Probe URLs" },
+            { label: "Open the site", tool: "Browserless" },
+            { label: "Download factsheets" },
+            { label: "Split by fund" },
+        ],
+        output: { title: "Per-fund PDFs", detail: "across 12 sectors" },
+        failure: { stage: 3, error: "Site timed out", fix: "Retried, back online" },
+    },
+    {
+        name: "Portfolio",
+        input: { title: "Uploaded portfolio", detail: "statement or PDF" },
+        stages: [
+            { label: "Parse", tool: "12B vision" },
+            { label: "Resolve" },
+            { label: "Look-through" },
+            { label: "Narrate", tool: "70B text" },
+            { label: "Persist", tool: "Postgres" },
+        ],
+        output: { title: "Narrated report", detail: "streamed live" },
+        failure: { stage: 4, error: "Model timed out", fix: "Retried, back online" },
+    },
+    {
+        name: "News",
+        input: { title: "3 news sources", detail: "polled every 30 minutes" },
+        stages: [
+            { label: "Collect headlines", tool: "n8n" },
+            { label: "Sort into 6 sectors" },
+            { label: "Draft X posts", tool: "Groq" },
+            { label: "Build PDF digest" },
+            { label: "Send to the team", tool: "Telegram" },
+        ],
+        output: { title: "Digest delivered", detail: "twice a day" },
+        failure: { stage: 5, error: "Message not sent", fix: "Resent, back online" },
+    },
+]
+
 export type Project = {
     title: string
     summary: string

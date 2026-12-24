@@ -78,6 +78,9 @@ app/
     Nav.tsx                      fixed top bar + resume link
     MobileMenu.tsx               section links menu on phones
     Hero.tsx                     name, role, tagline, CTAs, IST clock
+    HeroGrid.tsx                 hero grid that lights up around the cursor
+    Pipeline.tsx                 animated workflow diagram in the hero
+    RepairBot.tsx                robot that fixes the pipeline when a run breaks
     Work.tsx                     projects: pinned horizontal scroll on large screens,
                                  swipeable row on phones and tablets
     Experience.tsx               role timeline

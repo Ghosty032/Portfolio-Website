@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens: one surface ramp, one accent. */
+/* Design tokens: one surface ramp, one accent, plus status colours. */
 @theme inline {
   --color-ink: #0a0a0b;
   --color-panel: #111113;
@@ -8,6 +8,8 @@
   --color-muted: #8a8a93;
   --color-soft: #c9c9cf;
   --color-accent: #2bdace;
+  --color-ok: #22c55e;
+  --color-danger: #f8514f;
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -104,6 +106,22 @@
   .animate-rise {
     animation: none;
   }
+}
+
+/* Repair bot swinging its wrench */
+@keyframes wrench {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+
+  50% {
+    transform: rotate(16deg);
+  }
+}
+
+.animate-wrench {
+  animation: wrench 0.35s ease-in-out infinite;
 }
 
 /* Spotify equalizer */
