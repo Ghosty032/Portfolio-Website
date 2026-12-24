@@ -19,6 +19,7 @@ export const profile = {
         github: "https://github.com/Ghosty032",
         linkedin: "https://www.linkedin.com/in/sanskaar-thukral-128118253/",
         instagram: "https://www.instagram.com/sanskxxr1",
+        spotify: "https://open.spotify.com/user/31qkqkos5gd5ludcxqaaomimhad4",
     },
 }
 

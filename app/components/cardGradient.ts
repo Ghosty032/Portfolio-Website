@@ -26,14 +26,14 @@ void main() {
     gl_FragColor = vec4(c, 1.0);
 }`
 
-export type CardGradient = {
+type CardGradient = {
     canvas: HTMLCanvasElement
     draw: (width: number, height: number, unit: number, seconds: number) => void
     dispose: () => void
 }
 
 // null when the browser has no WebGL; the cards then keep their CSS gradient
-export function createCardGradient(): CardGradient | null {
+function createCardGradient(): CardGradient | null {
     const canvas = document.createElement("canvas")
     const gl = canvas.getContext("webgl", { antialias: false, depth: false })
     const program = gl?.createProgram()
@@ -76,4 +76,56 @@ export function createCardGradient(): CardGradient | null {
         },
         dispose: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
     }
+}
+
+// Draws the gradient every frame and hands it to paint, until the returned
+// function is called. Starts over if the browser drops the page's graphics.
+export function runCardGradient({
+    width,
+    height,
+    unit,
+    still = false,
+    skip,
+    paint,
+}: {
+    width: number
+    height: number
+    unit: number
+    // Draw one frame and stop
+    still?: boolean
+    // Checked every frame; true leaves the cards as they are
+    skip?: () => boolean
+    paint: (source: HTMLCanvasElement) => void
+}) {
+    let gradient: CardGradient | null = null
+    let frame = 0
+
+    const stop = () => {
+        cancelAnimationFrame(frame)
+        gradient?.canvas.removeEventListener("webglcontextlost", restart)
+        gradient?.dispose()
+        gradient = null
+    }
+    const start = () => {
+        const g = createCardGradient()
+        if (!g) return
+        gradient = g
+        g.canvas.addEventListener("webglcontextlost", restart)
+        // Draw once straight away, so the slow first draw is over early
+        g.draw(width, height, unit, 0)
+        if (still) return paint(g.canvas)
+        frame = requestAnimationFrame(function next(now) {
+            frame = requestAnimationFrame(next)
+            if (skip?.()) return
+            g.draw(width, height, unit, now / 1000)
+            paint(g.canvas)
+        })
+    }
+    function restart() {
+        stop()
+        start()
+    }
+
+    start()
+    return stop
 }

@@ -179,3 +179,26 @@
         transform: rotateX(-3deg) rotateY(8deg);
     }
 }
+
+/* The Joker waving, and jumping when the email is copied */
+@media (prefers-reduced-motion: no-preference) {
+    .animate-wave {
+        animation: wave 0.7s ease-in-out infinite alternate;
+    }
+    .animate-hop {
+        animation: hop 0.45s ease-out 2;
+    }
+}
+@keyframes wave {
+    from {
+        transform: rotate(-14deg);
+    }
+    to {
+        transform: rotate(20deg);
+    }
+}
+@keyframes hop {
+    40% {
+        transform: translateY(-10px);
+    }
+}

@@ -1,10 +1,11 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion"
+import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
 import { skills, suits, type Skill } from "../data"
-import { createCardGradient } from "./cardGradient"
+import { runCardGradient } from "./cardGradient"
+import { CardBack, CardEdge, Shine, useLean } from "./PlayingCard"
 import Suit from "./Suit"
 import { useReduced } from "./useReduced"
 
@@ -97,48 +98,33 @@ function useCardBacks(
     { w, h }: Table,
     active: boolean,
 ) {
-    // Browsers can drop a page's graphics at any time; start over when they do
-    const [restarts, setRestarts] = useState(0)
-
     useEffect(() => {
         if (!active || !w || !h) return
-        const gradient = createCardGradient()
-        if (!gradient) return
-        const restart = () => setRestarts((n) => n + 1)
-        gradient.canvas.addEventListener("webglcontextlost", restart)
         const table = { w, h }
-        const unit = layout(table).height
         // A quarter of full size is plenty for something this soft. It reaches past
         // the table on every side, because the covering cards do too.
-        const [width, height] = [Math.round((w * 1.4) / 4), Math.round((h * 1.4) / 4)]
-
-        // Draw once straight away, so the slow first draw is over before the deal
-        gradient.draw(width, height, unit / 4, 0)
-
-        let frame = requestAnimationFrame(function paint(now) {
-            frame = requestAnimationFrame(paint)
-            const p = progress.get()
+        return runCardGradient({
+            width: Math.round((w * 1.4) / 4),
+            height: Math.round((h * 1.4) / 4),
+            unit: layout(table).height / 4,
             // Still a line, no cards to paint
-            if (p < 0.1) return
-            gradient.draw(width, height, unit / 4, now / 1000)
-            canvases.current.forEach((canvas, i) => {
-                // Only the top of the deck shows until it fans out
-                if (p < 0.19 && i < COUNT - 1) return
-                const ctx = canvas?.getContext("2d")
-                if (!canvas || !ctx) return
-                const card = place(i, p, table)
-                ctx.setTransform(1, 0, 0, 1, canvas.width / 2, canvas.height / 2)
-                ctx.rotate((-card.rotate * Math.PI) / 180)
-                ctx.scale(canvas.width / card.width, canvas.height / card.height)
-                ctx.drawImage(gradient.canvas, -card.cx - w * 0.2, -card.cy - h * 0.2, w * 1.4, h * 1.4)
-            })
+            skip: () => progress.get() < 0.1,
+            paint: (source) => {
+                const p = progress.get()
+                canvases.current.forEach((canvas, i) => {
+                    // Only the top of the deck shows until it fans out
+                    if (p < 0.19 && i < COUNT - 1) return
+                    const ctx = canvas?.getContext("2d")
+                    if (!canvas || !ctx) return
+                    const card = place(i, p, table)
+                    ctx.setTransform(1, 0, 0, 1, canvas.width / 2, canvas.height / 2)
+                    ctx.rotate((-card.rotate * Math.PI) / 180)
+                    ctx.scale(canvas.width / card.width, canvas.height / card.height)
+                    ctx.drawImage(source, -card.cx - w * 0.2, -card.cy - h * 0.2, w * 1.4, h * 1.4)
+                })
+            },
         })
-        return () => {
-            cancelAnimationFrame(frame)
-            gradient.canvas.removeEventListener("webglcontextlost", restart)
-            gradient.dispose()
-        }
-    }, [canvases, progress, w, h, active, restarts])
+    }, [canvases, progress, w, h, active])
 }
 
 export default function SkillCards() {
@@ -326,19 +312,7 @@ function Card({
     }
     useEffect(() => stopHover, [])
 
-    // Lean towards the cursor
-    const tiltX = useSpring(0, { stiffness: 180, damping: 18 })
-    const tiltY = useSpring(0, { stiffness: 180, damping: 18 })
-    const lean = (e: React.PointerEvent<HTMLButtonElement>) => {
-        if (e.pointerType !== "mouse" || !ready || reduced) return
-        const box = e.currentTarget.getBoundingClientRect()
-        const across = clamp((e.clientX - box.left) / box.width)
-        const down = clamp((e.clientY - box.top) / box.height)
-        tiltX.set((0.5 - down) * 26)
-        tiltY.set((across - 0.5) * 26)
-        e.currentTarget.style.setProperty("--shine-x", `${across * 100}%`)
-        e.currentTarget.style.setProperty("--shine-y", `${down * 100}%`)
-    }
+    const { style: leanStyle, lean, level } = useLean(ready && !reduced)
 
     // On move, not enter: cards slide under a resting cursor while they're dealt
     const startHover = (e: React.PointerEvent) => {
@@ -362,8 +336,7 @@ function Card({
             }}
             onPointerLeave={() => {
                 stopHover()
-                tiltX.set(0)
-                tiltY.set(0)
+                level()
             }}
             onClick={() => {
                 stopHover()
@@ -378,20 +351,13 @@ function Card({
                 style={{ animationDelay: `${index * -1.3}s` }}
             >
                 <motion.span
-                    style={{ rotateX: tiltX, rotateY: tiltY }}
+                    style={leanStyle}
                     className="absolute inset-0 [transform-style:preserve-3d]"
                 >
                     <span
                         className={`absolute inset-0 transition-transform duration-700 ease-out [transform-style:preserve-3d] motion-reduce:transition-none ${up ? "[transform:rotateY(180deg)]" : ""}`}
                     >
-                        {/* The card's thickness, seen when it leans or turns */}
-                        {[-1, 1].map((z) => (
-                            <span
-                                key={z}
-                                className="absolute inset-0 rounded-[5.5%/4%] bg-[#cfc8b9]"
-                                style={{ transform: `translateZ(${z}px)` }}
-                            />
-                        ))}
+                        <CardEdge />
                         <CardBack canvasRef={canvasRef} />
                         <span className="absolute inset-0 [backface-visibility:hidden] [transform:rotateY(180deg)_translateZ(2px)]">
                             <CardFace skill={skill} />
@@ -401,29 +367,6 @@ function Card({
                 </motion.span>
             </span>
         </motion.button>
-    )
-}
-
-// Light that follows the cursor across the card
-function Shine({ mirrored = false }: { mirrored?: boolean }) {
-    const x = mirrored ? "calc(100% - var(--shine-x, 50%))" : "var(--shine-x, 50%)"
-    return (
-        <span
-            className="absolute inset-0 rounded-[5.5%/4%] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-            style={{ background: `radial-gradient(circle at ${x} var(--shine-y, 50%), rgb(255 255 255 / 0.38), transparent 55%)` }}
-        />
-    )
-}
-
-function CardBack({ canvasRef }: { canvasRef: React.Ref<HTMLCanvasElement> }) {
-    return (
-        <span className="absolute inset-0 rounded-[5.5%/4%] bg-[#f6f1e7] p-[4.5%] shadow-[0_2px_14px_rgb(0_0_0/0.35)] [backface-visibility:hidden] [transform:translateZ(2px)]">
-            <span className="relative block h-full w-full overflow-hidden rounded-[4%/2.8%] bg-[linear-gradient(135deg,#f04d21,#09090b_55%,#0db3a8)]">
-                <canvas ref={canvasRef} width={150} height={210} className="absolute inset-0 h-full w-full" />
-                <span className="absolute inset-[4%] rounded-[3%/2%] border border-[#f6f1e7]/45" />
-            </span>
-            <Shine />
-        </span>
     )
 }
 

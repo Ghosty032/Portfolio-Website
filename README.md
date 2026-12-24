@@ -91,7 +91,10 @@ app/
     Experience.tsx               role timeline
     Skills.tsx                   skills section: the cards + the rest of the stack
     SkillCards.tsx               skills dealt as playing cards; each deals its examples
-    cardGradient.ts              the moving gradient on the card backs (WebGL)
+    PlayingCard.tsx              card back, edge, light and tilt, shared by all cards
+    LastCard.tsx                 contact: the Joker business card
+    JokerBot.tsx                 the robot in a jester hat
+    cardGradient.ts              the moving gradient on the cards (WebGL)
     Suit.tsx                     hearts, diamonds, spades and clubs
     About.tsx                    about paragraphs + education
     Contact.tsx                  contact CTA, socials, Spotify, clock
