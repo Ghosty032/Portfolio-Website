@@ -79,7 +79,7 @@ app/
     MobileMenu.tsx               section links menu on phones
     Hero.tsx                     name, role, tagline, CTAs, IST clock
     Work.tsx                     projects: pinned horizontal scroll on large screens,
-                                 plain vertical list otherwise / reduced motion
+                                 swipeable row on phones and tablets
     Experience.tsx               role timeline
     About.tsx                    about paragraphs + stack columns
     Contact.tsx                  contact CTA, socials, Spotify, clock

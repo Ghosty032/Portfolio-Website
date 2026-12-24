@@ -10,9 +10,9 @@ import SectionHeading from "./SectionHeading"
 const heading = { index: "01", label: "Selected work", title: "Things I've built outside the day job." }
 
 // Roomy screens: the section pins and vertical scrolling drives the cards sideways,
-// then hands back to normal scrolling at Experience. Phones, tablets, short
-// windows (where a pinned card would be cut off) and reduced-motion users get
-// the plain vertical list.
+// then hands back to normal scrolling at Experience. Phones and tablets
+// get a native swipe row instead, since hijacking vertical scroll feels bad on
+// touch. Short or reduced-motion desktop windows get a plain vertical list.
 export default function Work() {
     const reduceMotion = useReducedMotion()
     const [wide, setWide] = useState(false)
@@ -25,7 +25,7 @@ export default function Work() {
         return () => mq.removeEventListener("change", update)
     }, [])
 
-    return wide && !reduceMotion ? <HorizontalWork /> : <VerticalWork />
+    return wide && !reduceMotion ? <HorizontalWork /> : <ListWork />
 }
 
 function HorizontalWork() {
@@ -120,19 +120,36 @@ function HorizontalWork() {
     )
 }
 
-function VerticalWork() {
+// Below lg: a swipeable row that snaps to each card. From lg up: a vertical list.
+function ListWork() {
+    const rowRef = useRef<HTMLUListElement>(null)
+    const { scrollXProgress } = useScroll({ container: rowRef })
+
     return (
         <section id="work" className="mx-auto max-w-6xl px-6 py-24 md:py-32">
             <SectionHeading {...heading} />
-            <ul className="flex flex-col gap-4">
-                {projects.map((p, i) => (
-                    <li key={p.title}>
-                        <Reveal>
-                            <ProjectCard project={p} index={i} />
-                        </Reveal>
-                    </li>
-                ))}
-            </ul>
+            <Reveal>
+                {/* Bleeds to the screen edges so the next card peeks in; the
+                    vertical padding keeps focus outlines from being clipped. */}
+                <ul
+                    ref={rowRef}
+                    className="flex gap-4 max-lg:-mx-6 max-lg:-my-2 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-6 max-lg:overflow-x-auto max-lg:px-6 max-lg:py-2 lg:flex-col [@media(pointer:coarse)]:[scrollbar-width:none]"
+                >
+                    {projects.map((p, i) => (
+                        <li key={p.title} className="flex max-lg:w-[82vw] max-lg:max-w-[28rem] max-lg:shrink-0 max-lg:snap-start">
+                            <ProjectCard project={p} index={i} className="w-full" />
+                        </li>
+                    ))}
+                </ul>
+                <div className="mt-8 flex items-center gap-4 lg:hidden" aria-hidden="true">
+                    <div className="h-px flex-1 bg-line">
+                        <motion.div style={{ scaleX: scrollXProgress }} className="h-px origin-left bg-accent" />
+                    </div>
+                    <span className="font-mono text-xs text-muted">
+                        Swipe <span className="text-accent">→</span>
+                    </span>
+                </div>
+            </Reveal>
             <Reveal className="mt-8">
                 <a
                     href={profile.links.github}
@@ -148,7 +165,7 @@ function VerticalWork() {
 }
 
 // `stacked` puts the metric under the text (horizontal track cards);
-// otherwise it sits in a right-hand column from md up (vertical list rows).
+// otherwise it moves to a right-hand column from lg up (vertical list rows).
 function ProjectCard({
     project: p,
     index,
@@ -165,7 +182,7 @@ function ProjectCard({
             href={p.link}
             target="_blank"
             rel="noopener noreferrer"
-            className={`group grid gap-8 rounded-2xl border border-line bg-panel/60 p-6 md:p-10 transition-colors duration-300 hover:border-accent/40 hover:bg-panel ${stacked ? "grid-rows-[1fr_auto]" : "md:grid-cols-[1fr_220px]"} ${className}`}
+            className={`group grid gap-8 rounded-2xl border border-line bg-panel/60 p-6 md:p-10 transition-colors duration-300 hover:border-accent/40 hover:bg-panel ${stacked ? "grid-rows-[1fr_auto]" : "max-lg:grid-rows-[1fr_auto] lg:grid-cols-[1fr_220px]"} ${className}`}
         >
             <div className="min-w-0">
                 <div className="flex items-start justify-between gap-4">
@@ -177,7 +194,7 @@ function ProjectCard({
                     </div>
                     <ArrowUpRight
                         aria-hidden="true"
-                        className={`mt-1 h-6 w-6 shrink-0 text-muted transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent ${stacked ? "" : "md:hidden"}`}
+                        className={`mt-1 h-6 w-6 shrink-0 text-muted transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent ${stacked ? "" : "lg:hidden"}`}
                     />
                 </div>
                 <p className="mt-4 max-w-2xl leading-relaxed text-soft/80">{p.summary}</p>
@@ -194,16 +211,16 @@ function ProjectCard({
                 className={
                     stacked
                         ? "border-t border-line pt-6"
-                        : "flex flex-row items-end justify-between gap-4 border-t border-line pt-6 md:flex-col md:items-end md:border-t-0 md:border-l md:pt-0 md:pl-8"
+                        : "flex flex-row items-end justify-between gap-4 border-t border-line pt-6 lg:flex-col lg:items-end lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
                 }
             >
                 {!stacked && (
                     <ArrowUpRight
                         aria-hidden="true"
-                        className="hidden h-6 w-6 text-muted transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent md:block"
+                        className="hidden h-6 w-6 text-muted transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent lg:block"
                     />
                 )}
-                <div className={stacked ? "" : "md:text-right"}>
+                <div className={stacked ? "" : "lg:text-right"}>
                     <p className="font-display text-5xl md:text-6xl font-semibold tracking-tight text-accent">{p.metric.value}</p>
                     <p className="mt-1 font-mono text-xs text-muted">{p.metric.label}</p>
                 </div>
