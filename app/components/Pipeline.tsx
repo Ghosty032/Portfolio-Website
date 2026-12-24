@@ -1,9 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { Check, LoaderCircle, Pause, Play, X } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
+import { Pause, Play } from "lucide-react"
 import { pipelines } from "../data"
+import { DOTS, StepNode } from "./flow"
 import RepairBot, { type BotMood } from "./RepairBot"
+import { useReduced } from "./useReduced"
 
 type Phase = "running" | "broken" | "fixing" | "fixed" | "done"
 type State = { run: number; flow: number; step: number; phase: Phase }
@@ -35,16 +37,6 @@ function next(s: State): State {
     return { ...s, step, phase: step === nodesOf(s.flow).length - 1 ? "done" : "running" }
 }
 
-const REDUCED = "(prefers-reduced-motion: reduce)"
-const subscribeReduced = (onChange: () => void) => {
-    const mq = window.matchMedia(REDUCED)
-    mq.addEventListener("change", onChange)
-    return () => mq.removeEventListener("change", onChange)
-}
-
-const DOTS =
-    "bg-[radial-gradient(circle,currentColor_1.5px,transparent_2px)] bg-[length:10px_4px] bg-repeat-x bg-left"
-
 // Half of the dotted link between two nodes. Green dots fill in left to right as
 // the run moves on; when it breaks, the halves turn red and sag apart.
 function LinkHalf({ side, filled, broken }: { side: "left" | "right"; filled: boolean; broken: boolean }) {
@@ -66,7 +58,7 @@ function LinkHalf({ side, filled, broken }: { side: "left" | "right"; filled: bo
 export default function Pipeline() {
     const rootRef = useRef<HTMLDivElement>(null)
     const scrollRef = useRef<HTMLDivElement>(null)
-    const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false)
+    const reduced = useReduced()
     const [visible, setVisible] = useState(false)
     const [paused, setPaused] = useState(false)
     const [state, setState] = useState<State>(() => start(0, 0))
@@ -179,27 +171,7 @@ export default function Pipeline() {
                                             <LinkHalf side="right" filled={i < step} broken={linkBroken} />
                                         </span>
                                     )}
-                                    <span
-                                        className={`flex h-7 w-7 items-center justify-center rounded-full border transition-colors duration-300 ${
-                                            broken
-                                                ? "border-danger bg-danger text-ink"
-                                                : ok
-                                                  ? "border-ok bg-ok text-ink"
-                                                  : active
-                                                    ? "border-ok/50 text-ok"
-                                                    : "border-white/20 text-muted"
-                                        }`}
-                                    >
-                                        {broken ? (
-                                            <X className="h-4 w-4" strokeWidth={3} />
-                                        ) : ok ? (
-                                            <Check className="h-4 w-4" strokeWidth={3} />
-                                        ) : active ? (
-                                            <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" />
-                                        ) : (
-                                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                                        )}
-                                    </span>
+                                    <StepNode state={broken ? "broken" : ok ? "ok" : active ? "active" : "waiting"} />
                                     <p
                                         className={`mt-3 transition-colors duration-300 ${broken ? "text-danger" : here ? "text-white" : ok ? "text-soft" : "text-muted"}`}
                                     >

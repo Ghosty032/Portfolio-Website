@@ -1,7 +1,7 @@
 # Portfolio
 
 Personal portfolio site for Sanskaar Thukral — a single scrolling page: a
-name-first hero, a horizontally scrolling project track, an experience
+name-first hero, projects shown as animated demos, an experience
 timeline, an about/stack section, and a contact footer that shows what's
 currently playing on Spotify.
 
@@ -81,8 +81,10 @@ app/
     HeroGrid.tsx                 hero grid that lights up around the cursor
     Pipeline.tsx                 animated workflow diagram in the hero
     RepairBot.tsx                robot that fixes the pipeline when a run breaks
-    Work.tsx                     projects: pinned horizontal scroll on large screens,
-                                 swipeable row on phones and tablets
+    Work.tsx                     project picker with an animated demo per project
+    demos.tsx                    animated illustrations for individual projects
+    flow.tsx                     step nodes and dotted lines for the hero pipeline
+    useReduced.ts                reduced-motion hook
     Experience.tsx               role timeline
     About.tsx                    about paragraphs + stack columns
     Contact.tsx                  contact CTA, socials, Spotify, clock

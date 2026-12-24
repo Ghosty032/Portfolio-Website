@@ -4,8 +4,8 @@ import { useEffect } from "react"
 import Lenis from "lenis"
 
 // Lenis smooths wheel scrolling while keeping the page on native scroll, so
-// sticky positioning and framer-motion's useScroll (the Work track) still work.
-// Skipped entirely for reduced-motion users; touch keeps native scrolling.
+// sticky positioning and in-view animations still work. Skipped entirely for
+// reduced-motion users; touch keeps native scrolling.
 export default function SmoothScroll() {
     useEffect(() => {
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return

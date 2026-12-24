@@ -1,5 +1,7 @@
 // All site copy lives here. Update this file, not the components.
 
+import type { DemoName } from "./components/demos"
+
 export const profile = {
     name: "Sanskaar Thukral",
     role: "Forward Deployed Engineer",
@@ -77,36 +79,42 @@ export type Project = {
     summary: string
     metric: { value: string; label: string }
     tech: string[]
+    // Animated illustration, from components/demos.tsx
+    demo: DemoName
     link: string
 }
 
 export const projects: Project[] = [
     {
         title: "VaultFlow.ai",
+        demo: "vaultflow",
         summary:
-            "AI study companion. Ingests PDFs, slides, transcripts, YouTube and web articles (plus Google Drive imports), runs RAG on pgvector to match concepts across documents that use different terms, and orders everything into a prerequisite roadmap with exact page, slide and timestamp pointers.",
+            "AI study companion. Drop in a pile of course material and get back an ordered roadmap: what to learn first, and exactly where each topic is covered, even when documents use different terms for the same idea.",
         metric: { value: "7", label: "input formats" },
         tech: ["Next.js", "FastAPI", "Supabase", "pgvector", "NetworkX", "NVIDIA NIM"],
         link: "https://github.com/Ghosty032/Vaultflow.ai",
     },
     {
         title: "FashAr-V2",
+        demo: "fashar",
         summary:
-            "AI stylist. Reads clothing details from a photo with Qwen2.5-VL-72B, then runs RAG over a live Pinecone catalog to return shoppable outfits. A state-based LangGraph workflow keeps the model on task instead of drifting into generic chat.",
+            "AI stylist. Upload a photo of your clothes and get shoppable outfits from a live catalog. Each model call has one scoped job, so it stays on task instead of drifting into generic chat.",
         metric: { value: "<10s", label: "photo to outfit, 30% faster than V1" },
         tech: ["Next.js", "FastAPI", "LangGraph", "Pinecone", "Supabase", "NVIDIA NIM"],
         link: "https://github.com/Ghosty032/FashAr-V2",
     },
     {
         title: "Retinal OCT Classifier",
+        demo: "oct",
         summary:
-            "CNN that detects retinal diseases (CNV, DME, DRUSEN) from OCT scans. Class imbalance is handled with SMOTE and custom loss functions to lift minority-class F1, with a clinical dashboard for scan upload and diagnosis.",
+            "Detects retinal diseases (CNV, DME, drusen) from OCT scans. SMOTE and custom loss functions handle class imbalance, to lift F1 on the rarer conditions.",
         metric: { value: "92%", label: "classification accuracy" },
         tech: ["Python", "TensorFlow", "Keras", "Flask"],
         link: "https://github.com/Ghosty032/retinal-oct",
     },
     {
         title: "LinkedIn Content Automation",
+        demo: "linkedin",
         summary:
             "Pipeline that scrapes AI/ML news, turns it into LinkedIn-ready posts with an LLM, and schedules publishing through n8n.",
         metric: { value: "Daily", label: "auto-scheduled posts" },
@@ -151,6 +159,53 @@ export const experience: Role[] = [
             "Built a Python scraping pipeline for real-time financial data, replacing a manual collection process.",
         ],
         tech: ["Python", "Web Scraping", "Pandas"],
+    },
+]
+
+// Skills shown with a real example. Names that also appear in `stack` are left
+// out of the "also in the toolbox" list.
+const durbeen = { label: "Durbeen Fintech", href: "#experience" }
+
+export const skills: { name: string; use: string; where: { label: string; href: string } }[] = [
+    {
+        name: "n8n",
+        use: "Pulls monthly factsheets from 34 fund house websites and splits them into a PDF per fund.",
+        where: durbeen,
+    },
+    {
+        name: "NVIDIA NIM",
+        use: "Runs one model that reads uploaded portfolio statements and a larger one that writes the report.",
+        where: durbeen,
+    },
+    {
+        name: "FastAPI",
+        use: "Powers the backend of a financial planning platform with 5 calculators, used by the team in-house.",
+        where: durbeen,
+    },
+    {
+        name: "TypeScript",
+        use: "Runs those calculations in the browser, tested against the Python version so the figures always match.",
+        where: durbeen,
+    },
+    {
+        name: "GitHub Actions",
+        use: "Tests every change to the planning platform before it goes live.",
+        where: durbeen,
+    },
+    {
+        name: "pgvector",
+        use: "Finds the same idea across course files, even when each one calls it something different.",
+        where: { label: "VaultFlow.ai", href: "#work" },
+    },
+    {
+        name: "LangGraph",
+        use: "Breaks an AI stylist into single-job steps, so it recommends outfits instead of making small talk.",
+        where: { label: "FashAr-V2", href: "#work" },
+    },
+    {
+        name: "TensorFlow",
+        use: "Trained a model that sorts eye scans by condition with 92% accuracy.",
+        where: { label: "Retinal OCT", href: "#work" },
     },
 ]
 

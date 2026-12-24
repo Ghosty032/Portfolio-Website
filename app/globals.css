@@ -124,6 +124,17 @@
   animation: wrench 0.35s ease-in-out infinite;
 }
 
+/* OCT demo: patches flash as the scan is read */
+@keyframes patch {
+  40% {
+    opacity: 1;
+  }
+}
+
+.animate-patch {
+  animation: patch 0.5s ease-out;
+}
+
 /* Spotify equalizer */
 @keyframes equalizer {
   0%,
