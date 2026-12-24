@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react"
+import { ArrowDown, Github, Linkedin, Mail } from "lucide-react"
 import { profile } from "../data"
 import HeroGrid from "./HeroGrid"
 import LocalClock from "./LocalClock"
@@ -14,9 +14,10 @@ export default function Hero() {
             />
             <HeroGrid />
 
-            <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-12 px-6 pt-24 pb-6">
+            <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-12 px-6 pt-24 pb-6 md:pt-36">
                 <div>
-                    <div className="animate-rise">
+                    {/* Wider screens show this in the menu */}
+                    <div className="animate-rise md:hidden">
                         <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] px-3 py-1 font-mono text-xs text-soft">
                             <span className="relative flex h-2 w-2">
                                 <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 animate-ping motion-reduce:animate-none" />
@@ -28,7 +29,7 @@ export default function Hero() {
 
                     {/* Never hidden: the name should paint with the HTML, before any JS. */}
                     <div>
-                        <h1 className="mt-8 font-display text-[clamp(3.25rem,11vw,9.5rem)] lg:text-[clamp(6rem,10vw,7.75rem)] font-semibold leading-[0.9] tracking-tight text-white">
+                        <h1 className="mt-8 font-display md:mt-0 text-[clamp(3.25rem,11vw,9.5rem)] lg:text-[clamp(6rem,10vw,7.75rem)] font-semibold leading-[0.9] tracking-tight text-white">
                             Sanskaar
                             <br className="lg:hidden" />{" "}
                             Thukral<span className="text-accent">.</span>
@@ -47,14 +48,6 @@ export default function Hero() {
                         >
                             View work <ArrowDown className="h-4 w-4" />
                         </a>
-                        <a
-                            href={profile.resume}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm text-white transition-colors hover:border-accent/50 hover:bg-accent/10"
-                        >
-                            Resume <ArrowUpRight className="h-4 w-4" />
-                        </a>
                         <div className="ml-1 flex items-center gap-1">
                             <IconLink href={profile.links.github} label="GitHub"><Github className="h-5 w-5" /></IconLink>
                             <IconLink href={profile.links.linkedin} label="LinkedIn"><Linkedin className="h-5 w-5" /></IconLink>
@@ -69,8 +62,8 @@ export default function Hero() {
             </div>
 
             <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-6 pb-8 font-mono text-xs text-muted">
-                <span>{profile.location} · <LocalClock /></span>
-                <span className="hidden sm:inline">Scroll ↓</span>
+                <span className="md:hidden">{profile.location} · <LocalClock /></span>
+                <span className="ml-auto hidden sm:inline">Scroll ↓</span>
             </div>
         </section>
     )

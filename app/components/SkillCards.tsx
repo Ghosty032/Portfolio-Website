@@ -9,8 +9,12 @@ import Suit from "./Suit"
 import { useReduced } from "./useReduced"
 
 const COUNT = skills.length
-const NAV = 64
-const BAR = 52
+// Kept clear for the name, resume and menu button
+const TOP = 68
+const BOTTOM = 8
+// The hint and "Turn all over" sit between the name and resume. Phones have no
+// room there, so they get a row of their own.
+const hintRow = (width: number) => (width < 768 ? 44 : 0)
 const GAP = 10
 const HOVER_MS = 500
 // Screens of scrolling the deal takes, and how far through it the cards are
@@ -32,7 +36,7 @@ function layout({ w: W, h: H }: Table) {
     let best = { cols: 1, height: 0 }
     for (const cols of [2, 3, 4, 8]) {
         const rows = Math.ceil(COUNT / cols)
-        const height = Math.min((H - NAV - BAR - 20 * rows) / rows, (W - GAP * (cols + 1)) / cols / SHAPE)
+        const height = Math.min((H - TOP - hintRow(W) - BOTTOM - 20 * rows) / rows, (W - GAP * (cols + 1)) / cols / SHAPE)
         if (height > best.height) best = { cols, height }
     }
     return { ...best, rows: Math.ceil(COUNT / best.cols) }
@@ -58,16 +62,16 @@ function place(i: number, p: number, table: Table) {
     const col = (i % cols) - (inRow - 1) / 2
 
     const cellW = W / inRow
-    const cellH = (H - NAV) / rows
+    const cellH = H / rows
     const coverX = W / 2 + col * cellW
-    const coverY = NAV + (row + 0.5) * cellH
+    const coverY = (row + 0.5) * cellH
     const coverH = Math.max(cellW / SHAPE, cellH) * 1.08
 
     const gapX = Math.min(20, (W - cols * rowH * SHAPE) / (cols + 1))
-    const tableH = H - NAV - BAR - GAP
+    const tableH = H - TOP - hintRow(W) - BOTTOM
     const gapY = (tableH - rows * rowH) / rows
     const rowX = W / 2 + col * (rowH * SHAPE + gapX)
-    const rowY = NAV + BAR + (row + 0.5) * (rowH + gapY)
+    const rowY = TOP + hintRow(W) + (row + 0.5) * (rowH + gapY)
 
     const cover = ease(between(p, 0.43 + i * 0.006, 0.57 + i * 0.006))
     const settle = ease(between(p, 0.65 + i * 0.005, 0.76 + i * 0.005))
@@ -198,7 +202,7 @@ export default function SkillCards() {
     return (
         <div ref={sectionRef} className="relative" style={{ height: reduced ? "100svh" : `${(1 + TRAVEL) * 100}svh` }}>
             {/* The menu link lands once the cards are out, not at the start of the deal */}
-            <div id="skills" className="absolute" style={{ top: reduced ? NAV : `calc(${TRAVEL * 0.9 * 100}svh + ${NAV}px)` }} />
+            <div id="skills" className="absolute" style={{ top: reduced ? 0 : `${TRAVEL * 0.9 * 100}svh` }} />
 
             <div
                 ref={tableRef}
@@ -231,8 +235,8 @@ export default function SkillCards() {
                     className={`absolute inset-0 ${table.w ? "" : "invisible"}`}
                 >
                     <motion.div
-                        style={{ opacity: reduced ? 1 : barOpacity, top: NAV, height: BAR }}
-                        className={`absolute inset-x-0 flex items-center justify-between gap-4 px-4 text-sm ${ready ? "" : "pointer-events-none"}`}
+                        style={{ opacity: reduced ? 1 : barOpacity }}
+                        className={`absolute inset-x-0 top-[68px] flex h-11 items-center justify-between gap-4 px-4 text-sm md:top-0 md:h-[68px] md:justify-center ${ready ? "" : "pointer-events-none"}`}
                     >
                         <p className="text-soft">{allUp ? "Pick a card to see where I used it" : "Hover or tap to turn a card over"}</p>
                         {!allUp && (
@@ -483,58 +487,57 @@ function Dealt({
         <div
             role="group"
             aria-label={`Where I used ${skill.name}`}
-            className="absolute inset-x-0 bottom-0 overflow-y-auto"
-            style={{ top: NAV }}
+            className="absolute inset-0"
         >
-            <div className="mx-auto flex min-h-full max-w-7xl flex-col px-4 pb-6 sm:px-6">
-                <div className="flex shrink-0 items-center" style={{ height: BAR }}>
-                    <button
-                        ref={backRef}
-                        type="button"
-                        onClick={onBack}
-                        className="inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-1.5 text-sm text-white transition-colors hover:bg-white hover:text-ink"
-                    >
-                        <ArrowLeft className="h-4 w-4" /> Back to hand
-                    </button>
-                </div>
+            {/* Where the hint was: between the name and resume, or below them on phones */}
+            <button
+                ref={backRef}
+                type="button"
+                onClick={onBack}
+                className="absolute left-4 top-[70px] flex h-10 items-center gap-2 md:left-1/2 md:top-3.5 md:-translate-x-1/2 rounded-full border border-white/25 px-4 text-sm text-white transition-colors hover:bg-white hover:text-ink"
+            >
+                <ArrowLeft className="h-4 w-4" /> Back to hand
+            </button>
+            <div className="absolute inset-x-0 bottom-4 top-[116px] overflow-y-auto md:top-[68px]">
+                <div className="mx-auto flex min-h-full max-w-7xl flex-col px-4 sm:px-6">
+                    <div className="my-auto flex flex-col gap-2 lg:h-[19.6rem] lg:flex-row lg:justify-center lg:gap-4">
+                        <motion.div
+                            initial={reduced ? false : { scale: 1.15, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.4, ease: "easeOut" }}
+                            className="z-10 flex shrink-0 items-center gap-4 lg:w-56 lg:-rotate-3"
+                        >
+                            <span aria-hidden="true" className="relative hidden h-full w-full lg:block">
+                                <CardFace skill={skill} />
+                            </span>
+                            <span aria-hidden="true" className="relative h-[5.6rem] w-16 shrink-0 lg:hidden">
+                                <CardFace skill={skill} compact />
+                            </span>
+                            <span className="font-display text-2xl font-semibold tracking-tight text-white lg:hidden">{skill.name}</span>
+                        </motion.div>
 
-                <div className="my-auto flex flex-col gap-2 lg:h-[19.6rem] lg:flex-row lg:justify-center lg:gap-4">
-                    <motion.div
-                        initial={reduced ? false : { scale: 1.15, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.4, ease: "easeOut" }}
-                        className="z-10 flex shrink-0 items-center gap-4 lg:w-56 lg:-rotate-3"
-                    >
-                        <span aria-hidden="true" className="relative hidden h-full w-full lg:block">
-                            <CardFace skill={skill} />
-                        </span>
-                        <span aria-hidden="true" className="relative h-[5.6rem] w-16 shrink-0 lg:hidden">
-                            <CardFace skill={skill} compact />
-                        </span>
-                        <span className="font-display text-2xl font-semibold tracking-tight text-white lg:hidden">{skill.name}</span>
-                    </motion.div>
-
-                    <ul className="flex flex-col gap-2 lg:flex-row lg:gap-4">
-                        {skill.examples.map((ex, i) => (
-                            <motion.li
-                                key={ex.title}
-                                initial={reduced ? false : { x: -120 - i * 90, y: -24, rotate: -14, opacity: 0 }}
-                                animate={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-                                transition={{ delay: 0.2 + i * 0.14, type: "spring", stiffness: 130, damping: 18 }}
-                                className="relative flex flex-col rounded-xl bg-[#f6f1e7] px-4 py-3 text-ink lg:w-56 lg:max-w-[17vw] lg:p-5"
-                            >
-                                <h3 className="font-display text-lg font-semibold leading-tight tracking-tight lg:text-xl">{ex.title}</h3>
-                                <p className="mt-1.5 text-sm leading-snug text-ink/80 lg:mt-3 lg:text-base lg:leading-relaxed">{ex.text}</p>
-                                <a
-                                    href={ex.where.href}
-                                    className="mt-2 self-start text-sm underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink lg:mt-auto"
+                        <ul className="flex flex-col gap-2 lg:flex-row lg:gap-4">
+                            {skill.examples.map((ex, i) => (
+                                <motion.li
+                                    key={ex.title}
+                                    initial={reduced ? false : { x: -120 - i * 90, y: -24, rotate: -14, opacity: 0 }}
+                                    animate={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
+                                    transition={{ delay: 0.2 + i * 0.14, type: "spring", stiffness: 130, damping: 18 }}
+                                    className="relative flex flex-col rounded-xl bg-[#f6f1e7] px-4 py-3 text-ink lg:w-56 lg:max-w-[17vw] lg:p-5"
                                 >
-                                    {ex.where.label}
-                                </a>
-                                <Suit suit={skill.suit} className="absolute bottom-4 right-4 w-4 rotate-180 lg:bottom-5 lg:right-5" />
-                            </motion.li>
-                        ))}
-                    </ul>
+                                    <h3 className="font-display text-lg font-semibold leading-tight tracking-tight lg:text-xl">{ex.title}</h3>
+                                    <p className="mt-1.5 text-sm leading-snug text-ink/80 lg:mt-3 lg:text-base lg:leading-relaxed">{ex.text}</p>
+                                    <a
+                                        href={ex.where.href}
+                                        className="mt-2 self-start text-sm underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink lg:mt-auto"
+                                    >
+                                        {ex.where.label}
+                                    </a>
+                                    <Suit suit={skill.suit} className="absolute bottom-4 right-4 w-4 rotate-180 lg:bottom-5 lg:right-5" />
+                                </motion.li>
+                            ))}
+                        </ul>
+                    </div>
                 </div>
             </div>
         </div>

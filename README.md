@@ -75,8 +75,10 @@ app/
   opengraph-image.tsx            generated social preview card
   api/spotify/now-playing/       refresh token -> access token -> current track
   components/
-    Nav.tsx                      fixed top bar + resume link
-    MobileMenu.tsx               section links menu on phones
+    Nav.tsx                      hero menu at the top, menu button once scrolled
+    HeroMenu.tsx                 link columns over the hero
+    MenuParts.tsx                link columns, time and Spotify, shared by both menus
+    useNowPlaying.ts             one shared Spotify poll
     Hero.tsx                     name, role, tagline, CTAs, IST clock
     HeroGrid.tsx                 hero grid that lights up around the cursor
     Pipeline.tsx                 animated workflow diagram in the hero, with a

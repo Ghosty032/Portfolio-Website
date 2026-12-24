@@ -16,8 +16,7 @@ export default function SmoothScroll() {
             smoothWheel: true,
             syncTouch: false,
             autoRaf: true,
-            // Smooth-scroll in-page links (#work, #contact...). The nav offset
-            // comes from scroll-padding-top in globals.css.
+            // Smooth-scroll in-page links (#work, #contact...)
             anchors: true,
         })
 
