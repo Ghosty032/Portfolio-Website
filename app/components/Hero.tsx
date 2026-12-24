@@ -1,7 +1,6 @@
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react"
 import { profile } from "../data"
 import LocalClock from "./LocalClock"
-import Reveal from "./Reveal"
 
 export default function Hero() {
     return (
@@ -18,7 +17,7 @@ export default function Hero() {
             />
 
             <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pt-28 pb-16">
-                <Reveal>
+                <div className="animate-rise">
                     <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] px-3 py-1 font-mono text-xs text-soft">
                         <span className="relative flex h-2 w-2">
                             <span className="absolute inline-flex h-full w-full rounded-full bg-accent opacity-60 animate-ping motion-reduce:animate-none" />
@@ -26,22 +25,23 @@ export default function Hero() {
                         </span>
                         Currently @ {profile.current}
                     </p>
-                </Reveal>
+                </div>
 
-                <Reveal delay={0.05}>
+                {/* Never hidden: the name should paint with the HTML, before any JS. */}
+                <div>
                     <h1 className="mt-8 font-display text-[clamp(3.25rem,11vw,9.5rem)] font-semibold leading-[0.9] tracking-tight text-white">
                         Sanskaar
                         <br />
                         Thukral<span className="text-accent">.</span>
                     </h1>
-                </Reveal>
+                </div>
 
-                <Reveal delay={0.1}>
+                <div className="animate-rise [animation-delay:0.1s]">
                     <p className="mt-8 font-mono text-sm uppercase tracking-[0.2em] text-accent">{profile.role}</p>
                     <p className="mt-4 max-w-2xl text-lg md:text-2xl leading-relaxed text-soft text-pretty">{profile.tagline}</p>
-                </Reveal>
+                </div>
 
-                <Reveal delay={0.15} className="mt-10 flex flex-wrap items-center gap-3">
+                <div className="animate-rise mt-10 flex flex-wrap items-center gap-3 [animation-delay:0.15s]">
                     <a
                         href="#work"
                         className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-accent"
@@ -61,7 +61,7 @@ export default function Hero() {
                         <IconLink href={profile.links.linkedin} label="LinkedIn"><Linkedin className="h-5 w-5" /></IconLink>
                         <IconLink href={`mailto:${profile.email}`} label="Email"><Mail className="h-5 w-5" /></IconLink>
                     </div>
-                </Reveal>
+                </div>
             </div>
 
             <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-6 pb-8 font-mono text-xs text-muted">

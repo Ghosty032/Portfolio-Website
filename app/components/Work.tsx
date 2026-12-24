@@ -9,15 +9,16 @@ import SectionHeading from "./SectionHeading"
 
 const heading = { index: "01", label: "Selected work", title: "Things I've built outside the day job." }
 
-// Desktop: the section pins and vertical scrolling drives the cards sideways,
-// then hands back to normal scrolling at Experience. Phones and reduced-motion
-// users get the plain vertical list: scroll-jacking is miserable on touch.
+// Roomy screens: the section pins and vertical scrolling drives the cards sideways,
+// then hands back to normal scrolling at Experience. Phones, tablets, short
+// windows (where a pinned card would be cut off) and reduced-motion users get
+// the plain vertical list.
 export default function Work() {
     const reduceMotion = useReducedMotion()
     const [wide, setWide] = useState(false)
 
     useEffect(() => {
-        const mq = window.matchMedia("(min-width: 768px)")
+        const mq = window.matchMedia("(min-width: 1024px) and (min-height: 700px)")
         const update = () => setWide(mq.matches)
         update()
         mq.addEventListener("change", update)
@@ -51,11 +52,26 @@ function HorizontalWork() {
     const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] })
     const x = useTransform(scrollYProgress, [0, 1], [0, -distance])
 
+    // Tabbing to an off-screen card: scroll the page to the point where the
+    // track shows it, since the browser can't work that out from a transform.
+    const revealFocused = (e: React.FocusEvent<HTMLElement>) => {
+        const section = sectionRef.current
+        const track = trackRef.current
+        if (!section || !track || !e.target.matches(":focus-visible")) return
+        const item = e.target.getBoundingClientRect()
+        if (item.left >= 0 && item.right <= window.innerWidth) return
+        const itemCenter = item.left - track.getBoundingClientRect().left + item.width / 2
+        const travel = Math.min(distance, Math.max(0, itemCenter - window.innerWidth / 2))
+        const sectionTop = section.getBoundingClientRect().top + window.scrollY
+        window.scrollTo({ top: sectionTop + travel, behavior: "instant" })
+    }
+
     return (
         <section id="work" ref={sectionRef} style={{ height: `calc(100vh + ${distance}px)` }} className="relative">
-            <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+            <div className="sticky top-0 flex h-screen flex-col justify-center overflow-clip">
                 <motion.div
                     ref={trackRef}
+                    onFocus={revealFocused}
                     style={{ x }}
                     className="flex w-max items-stretch gap-6 pt-16 pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] pr-[10vw]"
                 >

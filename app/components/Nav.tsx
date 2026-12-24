@@ -1,4 +1,5 @@
 import { profile } from "../data"
+import MobileMenu from "./MobileMenu"
 
 const links = [
     { href: "#work", label: "Work" },
@@ -32,6 +33,7 @@ export default function Nav() {
                     >
                         Resume
                     </a>
+                    <MobileMenu links={links} />
                 </div>
             </nav>
         </header>

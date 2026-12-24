@@ -70,13 +70,15 @@ app/
   layout.tsx                     fonts, metadata, smooth scroll, reduced-motion provider
   page.tsx                       section composition
   globals.css                    design tokens (colours, fonts), grain, scrollbar
+  icon.svg                       favicon
   opengraph-image.tsx            generated social preview card
   api/spotify/now-playing/       refresh token -> access token -> current track
   components/
     Nav.tsx                      fixed top bar + resume link
+    MobileMenu.tsx               section links menu on phones
     Hero.tsx                     name, role, tagline, CTAs, IST clock
-    Work.tsx                     projects: pinned horizontal scroll on desktop,
-                                 plain vertical list on phones / reduced motion
+    Work.tsx                     projects: pinned horizontal scroll on large screens,
+                                 plain vertical list otherwise / reduced motion
     Experience.tsx               role timeline
     About.tsx                    about paragraphs + stack columns
     Contact.tsx                  contact CTA, socials, Spotify, clock
