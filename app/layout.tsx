@@ -74,10 +74,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${clash.variable} grain antialiased`}
-      >
+    // Font variables go on <html>: the theme tokens in globals.css resolve on
+    // :root and can't see variables set on <body>.
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${clash.variable}`}
+    >
+      <body className="grain antialiased">
         <SmoothScroll />
         <MotionProvider>{children}</MotionProvider>
       </body>

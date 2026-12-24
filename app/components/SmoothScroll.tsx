@@ -16,9 +16,9 @@ export default function SmoothScroll() {
             smoothWheel: true,
             syncTouch: false,
             autoRaf: true,
-            // Smooth-scroll in-page links (#work, #contact...) and land them
-            // below the fixed 64px nav.
-            anchors: { offset: -64 },
+            // Smooth-scroll in-page links (#work, #contact...). The nav offset
+            // comes from scroll-padding-top in globals.css.
+            anchors: true,
         })
 
         return () => lenis.destroy()
