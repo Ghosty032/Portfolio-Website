@@ -62,6 +62,7 @@ function ProjectItem({
             <h3 className="border-b border-line lg:col-start-1">
                 <button
                     type="button"
+                    data-cursor={open ? undefined : "Open"}
                     aria-expanded={open}
                     aria-controls={open ? panelId : undefined}
                     onClick={(e) => onSelect(e.currentTarget)}

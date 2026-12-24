@@ -79,7 +79,7 @@ function FashArView({ step }: { step: number }) {
             <div className="relative overflow-hidden rounded-xl bg-[#d9d4cb]">
                 <Jacket />
                 <div
-                    className={`absolute inset-x-0 h-0.5 bg-accent shadow-[0_0_18px_5px_rgb(43_218_206/0.6)] transition-[top,opacity] duration-1000 ease-in-out motion-reduce:transition-none ${
+                    className={`absolute inset-x-0 h-0.5 bg-accent shadow-[0_0_18px_5px_rgb(255_106_61/0.6)] transition-[top,opacity] duration-1000 ease-in-out motion-reduce:transition-none ${
                         step === 0 ? "top-0 opacity-0" : step === 1 ? "top-full opacity-100" : "top-full opacity-0"
                     }`}
                 />

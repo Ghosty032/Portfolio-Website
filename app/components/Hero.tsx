@@ -1,5 +1,6 @@
 import { ArrowDown, Github, Linkedin, Mail } from "lucide-react"
 import { profile } from "../data"
+import HeroGradient from "./HeroGradient"
 import HeroGrid from "./HeroGrid"
 import LocalClock from "./LocalClock"
 import Pipeline from "./Pipeline"
@@ -7,11 +8,7 @@ import Pipeline from "./Pipeline"
 export default function Hero() {
     return (
         <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
-            {/* Soft accent glow behind the name */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-accent/10 blur-[120px]"
-            />
+            <HeroGradient />
             <HeroGrid />
 
             <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-12 px-6 pt-24 pb-6 md:pt-36">
@@ -32,12 +29,12 @@ export default function Hero() {
                         <h1 className="mt-8 font-display md:mt-0 text-[clamp(3.25rem,11vw,9.5rem)] lg:text-[clamp(6rem,10vw,7.75rem)] font-semibold leading-[0.9] tracking-tight text-white">
                             Sanskaar
                             <br className="lg:hidden" />{" "}
-                            Thukral<span className="text-accent">.</span>
+                            Thukral.
                         </h1>
                     </div>
 
                     <div className="animate-rise [animation-delay:0.1s]">
-                        <p className="mt-8 font-mono text-sm uppercase tracking-[0.2em] text-accent">{profile.role}</p>
+                        <p className="mt-8 font-mono text-sm uppercase tracking-[0.2em] text-white">{profile.role}</p>
                         <p className="mt-4 max-w-3xl text-lg md:text-2xl leading-relaxed text-soft text-pretty">{profile.tagline}</p>
                     </div>
 

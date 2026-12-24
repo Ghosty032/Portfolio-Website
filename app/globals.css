@@ -7,7 +7,7 @@
   --color-line: rgb(255 255 255 / 0.08);
   --color-muted: #8a8a93;
   --color-soft: #c9c9cf;
-  --color-accent: #2bdace;
+  --color-accent: #ff6a3d;
   --color-ok: #22c55e;
   --color-danger: #f8514f;
 
@@ -54,7 +54,7 @@
   }
 
   ::selection {
-    background: rgb(43 218 206 / 0.3);
+    background: rgb(255 106 61 / 0.35);
     color: #fff;
   }
 
@@ -201,4 +201,10 @@
     40% {
         transform: translateY(-10px);
     }
+}
+
+/* Set by Cursor.tsx while its dot and ring are standing in for the pointer */
+.has-cursor,
+.has-cursor * {
+    cursor: none !important;
 }

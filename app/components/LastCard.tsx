@@ -153,6 +153,7 @@ export default function LastCard() {
                                     ref={backRef}
                                     type="button"
                                     inert={up}
+                                    data-cursor="Flip"
                                     aria-label="Turn over the last card"
                                     onClick={turnOver}
                                     className="absolute inset-0 [transform-style:preserve-3d]"
@@ -225,6 +226,7 @@ function Face({ copied, emailRef, onCopy }: { copied: boolean; emailRef: React.R
                 <button
                     ref={emailRef}
                     type="button"
+                    data-cursor={copied ? "Copied" : "Copy"}
                     onClick={onCopy}
                     aria-label={`Copy ${profile.email}`}
                     className="mt-[5.5cqw] flex w-full items-center justify-center gap-[2cqw] rounded-full bg-ink px-[3cqw] py-[3cqw] text-[4.7cqw] font-medium leading-none text-white transition-colors hover:bg-[#cc2a1c]"

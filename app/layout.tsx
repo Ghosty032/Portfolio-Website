@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Geist, Geist_Mono } from "next/font/google";
+import Cursor from "./components/Cursor";
 import MotionProvider from "./components/MotionProvider";
 import SmoothScroll from "./components/SmoothScroll";
 import "./globals.css";
@@ -82,6 +83,7 @@ export default function RootLayout({
     >
       <body className="grain antialiased">
         <SmoothScroll />
+        <Cursor />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

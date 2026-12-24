@@ -75,6 +75,7 @@ app/
   opengraph-image.tsx            generated social preview card
   api/spotify/now-playing/       refresh token -> access token -> current track
   components/
+    Cursor.tsx                   dot and ring; add data-cursor="Word" to show a word
     Nav.tsx                      hero menu at the top, menu button once scrolled
     HeroMenu.tsx                 link columns over the hero
     MenuParts.tsx                link columns, time and Spotify, shared by both menus
@@ -94,7 +95,8 @@ app/
     PlayingCard.tsx              card back, edge, light and tilt, shared by all cards
     LastCard.tsx                 contact: the Joker business card
     JokerBot.tsx                 the robot in a jester hat
-    cardGradient.ts              the moving gradient on the cards (WebGL)
+    HeroGradient.tsx             red and blue gradient behind the hero
+    cardGradient.ts              the moving gradient on the cards and hero (WebGL)
     Suit.tsx                     hearts, diamonds, spades and clubs
     About.tsx                    about paragraphs + education
     Contact.tsx                  contact CTA, socials, Spotify, clock

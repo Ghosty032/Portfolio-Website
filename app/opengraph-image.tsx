@@ -35,9 +35,9 @@ export default async function OpengraphImage() {
                 <div style={{ display: "flex", flexDirection: "column" }}>
                     <div style={{ display: "flex", fontFamily: "Clash", fontSize: 122, letterSpacing: -3, lineHeight: 1 }}>
                         {profile.name}
-                        <span style={{ color: "#2bdace" }}>.</span>
+                        <span style={{ color: "#ff6a3d" }}>.</span>
                     </div>
-                    <div style={{ display: "flex", fontSize: 42, marginTop: 34, color: "#2bdace" }}>{profile.role}</div>
+                    <div style={{ display: "flex", fontSize: 42, marginTop: 34, color: "#ff6a3d" }}>{profile.role}</div>
                     <div style={{ display: "flex", fontSize: 36, marginTop: 14, color: "#c9c9cf" }}>
                         LLM pipelines, automation and full-stack tools
                     </div>

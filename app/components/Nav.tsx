@@ -88,7 +88,7 @@ export default function Nav() {
                         aria-controls="menu"
                         aria-label={open ? "Close menu" : "Open menu"}
                         onClick={() => setOpen((o) => !o)}
-                        className={`${corner} group relative w-11 bg-white hover:bg-[#f0592f]`}
+                        className={`${corner} group relative w-11 bg-white hover:bg-accent`}
                     >
                         {["-translate-y-[3.5px]", "translate-y-[3.5px]"].map((offset, i) => (
                             <span

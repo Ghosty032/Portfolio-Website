@@ -37,7 +37,7 @@ export function MenuColumn({
                                 viewBox="0 0 6 8"
                                 fill="currentColor"
                                 aria-hidden="true"
-                                className={`absolute left-0 top-1/2 -translate-y-1/2 transition-[translate,opacity] duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none ${large ? "h-5 w-4 text-[#f0592f]" : "h-2 w-1.5"} ${here ? "" : "-translate-x-1.5 opacity-0"}`}
+                                className={`absolute left-0 top-1/2 -translate-y-1/2 transition-[translate,opacity] duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 motion-reduce:transition-none ${large ? "h-5 w-4 text-accent" : "h-2 w-1.5"} ${here ? "" : "-translate-x-1.5 opacity-0"}`}
                             >
                                 <path d="M0 0L6 4L0 8Z" />
                             </svg>

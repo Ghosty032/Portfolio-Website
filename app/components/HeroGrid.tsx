@@ -72,7 +72,7 @@ export default function HeroGrid() {
             <div ref={cellRef} className="absolute left-0 top-0 h-16 w-16 bg-accent/10 opacity-0 transition-opacity duration-300" />
             <div
                 ref={glowRef}
-                className={`absolute inset-0 opacity-0 transition-opacity duration-500 [--grid-line:rgb(43_218_206/0.55)] [mask-image:radial-gradient(260px_circle_at_var(--x,0)_var(--y,0),black,transparent)] ${LINES}`}
+                className={`absolute inset-0 opacity-0 transition-opacity duration-500 [--grid-line:rgb(255_140_140/0.4)] [mask-image:radial-gradient(260px_circle_at_var(--x,0)_var(--y,0),black,transparent)] ${LINES}`}
             />
         </div>
     )

@@ -328,6 +328,7 @@ function Card({
             ref={ref}
             type="button"
             style={{ x, y, width, height, rotate, scaleX, scaleY, willChange: "transform" }}
+            data-cursor={up ? "Deal" : "Flip"}
             aria-label={`${skill.name}, ${examples}. ${up ? "Show them" : "Turn over"}`}
             onFocus={onFocus}
             onPointerMove={(e) => {
