@@ -1,6 +1,7 @@
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import Page from "./components/Page";
+import PauseOffscreen from "./components/PauseOffscreen";
 import Work from "./components/Work";
 import Experience from "./components/Experience";
 import Skills from "./components/Skills";
@@ -26,6 +27,7 @@ export default function Home() {
         <About />
       </main>
       <Contact />
+      <PauseOffscreen />
     </>
   );
 }

@@ -240,3 +240,8 @@
         animation: none;
     }
 }
+
+/* Set by PauseOffscreen.tsx */
+[data-offscreen] * {
+    animation-play-state: paused !important;
+}

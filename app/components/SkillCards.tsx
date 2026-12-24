@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion"
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
 import { skills, suits, type Skill } from "../data"
 import { runCardGradient } from "./cardGradient"
@@ -20,8 +20,11 @@ const GAP = 10
 const HOVER_MS = 500
 // Screens of scrolling the deal takes, and how far through it the cards are
 // laid out and can be played
-const TRAVEL = 2
+const TRAVEL = 2.75
 const COVERED = 0.8
+// Scrolling back up past here turns the cards face down and gathers them
+const LIFTED = 0.74
+const FLIP_MS = 700
 // Poker card, width over height
 const SHAPE = 5 / 7
 
@@ -90,41 +93,105 @@ function place(i: number, p: number, table: Table) {
     }
 }
 
-// Paints every card's back with its piece of one shared gradient. Only runs
-// while the cards are on screen and at least one is still face down.
+// One card back, drawn at its place in the deal. Matches CardBack.
+function drawBack(ctx: CanvasRenderingContext2D, card: ReturnType<typeof place>, source: HTMLCanvasElement, { w, h }: Table, scale: number) {
+    const { width, height } = card
+    const box = (x: number, radius: number, y = x) => {
+        ctx.beginPath()
+        ctx.roundRect(x - width / 2, y - height / 2, width - x * 2, height - y * 2, radius)
+    }
+    ctx.save()
+    ctx.translate(card.cx, card.cy)
+    ctx.rotate((card.rotate * Math.PI) / 180)
+    ctx.scale(1, card.scaleY)
+
+    // A real blur is slow, and this is only ever black on nearly black
+    ctx.fillStyle = "rgb(0 0 0 / 0.12)"
+    for (const spread of [-5, -2.5]) {
+        box(spread, width * 0.055 - spread)
+        ctx.fill()
+    }
+    ctx.fillStyle = "#f6f1e7"
+    box(0, width * 0.055)
+    ctx.fill()
+
+    const edge = width * 0.045
+    ctx.save()
+    box(edge, width * 0.036)
+    ctx.clip()
+    ctx.rotate((-card.rotate * Math.PI) / 180)
+    ctx.drawImage(source, -card.cx - w * 0.2, -card.cy - h * 0.2, w * 1.4, h * 1.4)
+    ctx.restore()
+
+    ctx.strokeStyle = "rgb(246 241 231 / 0.45)"
+    ctx.lineWidth = scale
+    box(edge + (width - edge * 2) * 0.04, width * 0.027, edge + (height - edge * 2) * 0.04)
+    ctx.stroke()
+    ctx.restore()
+}
+
+// Runs the gradient while the section is on screen. During the deal every card is
+// drawn into one canvas; once they have landed, each real card gets its own piece.
 function useCardBacks(
+    dealRef: React.RefObject<HTMLCanvasElement | null>,
     canvases: React.RefObject<(HTMLCanvasElement | null)[]>,
     progress: MotionValue<number>,
     { w, h }: Table,
     active: boolean,
+    // The deal is being drawn, and the real cards are hidden
+    dealing: boolean,
+    // No backs showing, nothing to paint
+    idle: boolean,
 ) {
+    const now = useRef({ dealing, idle })
     useEffect(() => {
-        if (!active || !w || !h) return
+        now.current = { dealing, idle }
+    }, [dealing, idle])
+
+    useEffect(() => {
+        const deal = dealRef.current
+        const ctx = deal?.getContext("2d")
+        if (!active || !w || !h || !deal || !ctx) return
         const table = { w, h }
+        const density = Math.min(window.devicePixelRatio, 2)
+        deal.width = Math.round(w * density)
+        deal.height = Math.round(h * density)
+        const finalHeight = layout(table).height
+        let empty = true
+
         // A quarter of full size is plenty for something this soft. It reaches past
         // the table on every side, because the covering cards do too.
         return runCardGradient({
             width: Math.round((w * 1.4) / 4),
             height: Math.round((h * 1.4) / 4),
-            unit: layout(table).height / 4,
+            unit: finalHeight / 4,
             // Still a line, no cards to paint
-            skip: () => progress.get() < 0.1,
+            skip: () => now.current.idle || (progress.get() < 0.1 && empty),
             paint: (source) => {
                 const p = progress.get()
-                canvases.current.forEach((canvas, i) => {
+                if (now.current.dealing) {
+                    ctx.setTransform(density, 0, 0, density, 0, 0)
+                    ctx.clearRect(0, 0, w, h)
+                    empty = p < 0.1
                     // Only the top of the deck shows until it fans out
-                    if (p < 0.19 && i < COUNT - 1) return
-                    const ctx = canvas?.getContext("2d")
-                    if (!canvas || !ctx) return
-                    const card = place(i, p, table)
-                    ctx.setTransform(1, 0, 0, 1, canvas.width / 2, canvas.height / 2)
-                    ctx.rotate((-card.rotate * Math.PI) / 180)
-                    ctx.scale(canvas.width / card.width, canvas.height / card.height)
-                    ctx.drawImage(source, -card.cx - w * 0.2, -card.cy - h * 0.2, w * 1.4, h * 1.4)
+                    for (let i = p < 0.19 ? COUNT - 1 : 0; i < COUNT && !empty; i++) {
+                        const card = place(i, p, table)
+                        drawBack(ctx, card, source, table, card.height / finalHeight)
+                    }
+                    // The real cards take over soon: have them ready
+                    if (p < LIFTED) return
+                }
+                canvases.current.forEach((canvas, i) => {
+                    const back = canvas?.getContext("2d")
+                    if (!canvas || !back) return
+                    const card = place(i, now.current.dealing ? 1 : p, table)
+                    back.setTransform(canvas.width / card.width, 0, 0, canvas.height / card.height, canvas.width / 2, canvas.height / 2)
+                    back.rotate((-card.rotate * Math.PI) / 180)
+                    back.drawImage(source, -card.cx - w * 0.2, -card.cy - h * 0.2, w * 1.4, h * 1.4)
                 })
             },
         })
-    }, [canvases, progress, w, h, active])
+    }, [dealRef, canvases, progress, w, h, active])
 }
 
 export default function SkillCards() {
@@ -133,21 +200,43 @@ export default function SkillCards() {
     const backRef = useRef<HTMLButtonElement>(null)
     const cardRefs = useRef<(HTMLButtonElement | null)[]>([])
     const canvasRefs = useRef<(HTMLCanvasElement | null)[]>([])
+    const dealRef = useRef<HTMLCanvasElement>(null)
+    const gatherTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
     const reduced = useReduced()
     const [table, setTable] = useState<Table>({ w: 0, h: 0 })
     const [covered, setCovered] = useState(false)
+    // The deal is drawn in one canvas. The real cards, which can turn over and be
+    // clicked, wait hidden at their final places until it ends.
+    const [dealing, setDealing] = useState(true)
     const [faceUp, setFaceUp] = useState<ReadonlySet<number>>(new Set())
     const [played, setPlayed] = useState<number | null>(null)
     const [onScreen, setOnScreen] = useState(false)
 
     const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] })
-    useMotionValueEvent(scrollYProgress, "change", (p) => setCovered(p >= COVERED))
+    // Glides after the scroll, so jumpy wheels and thumbs still deal smoothly
+    const progress = useSpring(scrollYProgress, { stiffness: 400, damping: 40, mass: 0.5, restDelta: 0.0002 })
+    useMotionValueEvent(progress, "change", (p) => {
+        setCovered(p >= COVERED)
+        if (p >= COVERED) {
+            clearTimeout(gatherTimer.current)
+            gatherTimer.current = undefined
+            setDealing(false)
+        } else if (p < LIFTED && !dealing && !gatherTimer.current) {
+            const flips = faceUp.size > 0
+            if (flips) setFaceUp(new Set())
+            gatherTimer.current = setTimeout(() => {
+                gatherTimer.current = undefined
+                setDealing(true)
+            }, flips ? FLIP_MS : 0)
+        }
+    })
+    useEffect(() => () => clearTimeout(gatherTimer.current), [])
     // Functions, not ranges: framer-motion hands a ranged opacity to the browser
     // before sectionRef is set, and it then follows the whole page's scroll
-    const headingOpacity = useTransform(() => 1 - between(scrollYProgress.get(), 0.43, 0.54))
-    const barOpacity = useTransform(() => between(scrollYProgress.get(), 0.75, COVERED))
-    const lineScale = useTransform(() => mix(0.02, 1, between(scrollYProgress.get(), 0, 0.11)))
-    const lineOpacity = useTransform(() => 1 - between(scrollYProgress.get(), 0.14, 0.2))
+    const headingOpacity = useTransform(() => 1 - between(progress.get(), 0.43, 0.54))
+    const barOpacity = useTransform(() => between(progress.get(), 0.75, COVERED))
+    const lineScale = useTransform(() => mix(0.02, 1, between(progress.get(), 0, 0.11)))
+    const lineOpacity = useTransform(() => 1 - between(progress.get(), 0.14, 0.2))
 
     const ready = covered || reduced
     const allUp = faceUp.size === COUNT || reduced
@@ -164,7 +253,7 @@ export default function SkillCards() {
             io.disconnect()
         }
     }, [])
-    useCardBacks(canvasRefs, scrollYProgress, table, onScreen && !allUp)
+    useCardBacks(dealRef, canvasRefs, progress, table, onScreen && !reduced, dealing, allUp)
 
     const turnOver = (i: number) => setFaceUp((s) => (s.has(i) ? s : new Set(s).add(i)))
     const play = (i: number) => {
@@ -237,27 +326,36 @@ export default function SkillCards() {
                         )}
                     </motion.div>
 
-                    {skills.map((s, i) => (
-                        <Card
-                            key={s.name}
-                            ref={(el) => {
-                                cardRefs.current[i] = el
-                            }}
-                            canvasRef={(el) => {
-                                canvasRefs.current[i] = el
-                            }}
-                            skill={s}
-                            index={i}
-                            table={table}
-                            progress={scrollYProgress}
-                            reduced={reduced}
-                            ready={ready}
-                            up={faceUp.has(i) || reduced}
-                            onFocus={layOut}
-                            onTurn={() => turnOver(i)}
-                            onPlay={() => play(i)}
-                        />
-                    ))}
+                    <canvas
+                        ref={dealRef}
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-0 h-full w-full ${dealing && !reduced ? "" : "invisible"}`}
+                    />
+                    {/* See-through, not invisible, so Tab can still reach the cards */}
+                    <div className={dealing && !reduced ? "opacity-0" : ""}>
+                        {skills.map((s, i) => (
+                            <Card
+                                key={s.name}
+                                ref={(el) => {
+                                    cardRefs.current[i] = el
+                                }}
+                                canvasRef={(el) => {
+                                    canvasRefs.current[i] = el
+                                }}
+                                skill={s}
+                                index={i}
+                                table={table}
+                                progress={progress}
+                                still={reduced || dealing}
+                                reduced={reduced}
+                                ready={ready}
+                                up={faceUp.has(i) || reduced}
+                                onFocus={layOut}
+                                onTurn={() => turnOver(i)}
+                                onPlay={() => play(i)}
+                            />
+                        ))}
+                    </div>
                 </motion.div>
 
                 {played !== null && (
@@ -275,6 +373,7 @@ function Card({
     index,
     table,
     progress,
+    still,
     reduced,
     ready,
     up,
@@ -288,6 +387,8 @@ function Card({
     index: number
     table: Table
     progress: MotionValue<number>
+    // Wait at the final place instead of following the scroll
+    still: boolean
     reduced: boolean
     ready: boolean
     up: boolean
@@ -299,7 +400,7 @@ function Card({
     // Laid out once at its final size, then only moved and scaled. Animating the
     // size itself makes the browser redo every card's layout on every frame.
     const { width, height } = place(index, 1, table)
-    const at = useTransform(() => place(index, reduced ? 1 : progress.get(), table))
+    const at = useTransform(() => place(index, still ? 1 : progress.get(), table))
     const x = useTransform(at, (a) => a.cx - width / 2)
     const y = useTransform(at, (a) => a.cy - height / 2)
     const rotate = useTransform(at, (a) => a.rotate)

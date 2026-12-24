@@ -9,23 +9,33 @@ import Reveal from "./Reveal"
 import SectionHeading from "./SectionHeading"
 import { useReduced } from "./useReduced"
 
+// Where an opened project's name comes to rest on phones: just below the menu button
+const NAME_TOP = 72
+
 // Pick a project and watch how it works. One set of markup, two layouts: from lg
 // up the names sit on the left and the open project on the right; below that
 // each project opens under its own name.
 export default function Work() {
     const [open, setOpen] = useState(0)
+    const rootRef = useRef<HTMLDivElement>(null)
+    const reduced = useReduced()
 
     const select = (i: number, button: HTMLElement) => {
-        // On phones the project above closes, which would yank the tapped name
-        // off screen. Keep it where the finger is.
         const before = button.getBoundingClientRect().top
         flushSync(() => setOpen(i))
+        if (window.matchMedia("(min-width: 1024px)").matches) return
+
+        // On phones the project above closes, which yanks the tapped name away.
+        // Hold it under the finger, but never so far up that the section before
+        // this one shows. Then bring the name to the top, with its project below.
         const shift = button.getBoundingClientRect().top - before
-        if (Math.abs(shift) > 1) window.scrollBy({ top: shift, behavior: "instant" })
+        const sectionTop = rootRef.current?.getBoundingClientRect().top ?? 0
+        window.scrollBy({ top: Math.max(shift, sectionTop), behavior: "instant" })
+        window.scrollBy({ top: button.getBoundingClientRect().top - NAME_TOP, behavior: reduced ? "instant" : "smooth" })
     }
 
     return (
-        <div className="mx-auto max-w-6xl px-6 py-24 [overflow-anchor:none] md:py-32">
+        <div ref={rootRef} className="mx-auto max-w-6xl px-6 py-24 [overflow-anchor:none] md:py-32">
             <SectionHeading index="02" label="Selected work" title="Things I've built outside the day job." />
 
             <Reveal className="grid border-t border-line lg:grid-cols-[16rem_minmax(0,1fr)] lg:grid-rows-[repeat(4,auto)_1fr] lg:gap-x-12 lg:border-t-0">
