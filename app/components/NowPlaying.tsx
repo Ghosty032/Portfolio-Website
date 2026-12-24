@@ -30,12 +30,13 @@ export default function NowPlaying() {
         return () => clearInterval(id)
     }, [])
 
-    const playing = spotify?.isPlaying
+    // Nothing playing, still loading, or Spotify unavailable: show no card.
+    if (!spotify?.isPlaying || !spotify.title) return null
 
     return (
         <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line bg-panel">
-                {playing && spotify.albumImageUrl ? (
+                {spotify.albumImageUrl ? (
                     <Image
                         src={spotify.albumImageUrl}
                         alt={spotify.album ?? "Album art"}
@@ -50,27 +51,21 @@ export default function NowPlaying() {
             </div>
             <div className="min-w-0 font-mono text-xs">
                 <p className="flex items-center gap-2 text-muted">
-                    {playing ? "Now playing" : "Spotify"}
-                    {playing && (
-                        <span className="flex h-3 items-end gap-0.5" aria-hidden="true">
-                            <span className="w-0.5 rounded-full bg-accent animate-equalizer-1" />
-                            <span className="w-0.5 rounded-full bg-accent animate-equalizer-2" />
-                            <span className="w-0.5 rounded-full bg-accent animate-equalizer-3" />
-                        </span>
-                    )}
+                    Now playing
+                    <span className="flex h-3 items-end gap-0.5" aria-hidden="true">
+                        <span className="w-0.5 rounded-full bg-accent animate-equalizer-1" />
+                        <span className="w-0.5 rounded-full bg-accent animate-equalizer-2" />
+                        <span className="w-0.5 rounded-full bg-accent animate-equalizer-3" />
+                    </span>
                 </p>
-                {playing && spotify.title ? (
-                    <a
-                        href={spotify.songUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block truncate text-soft transition-colors hover:text-accent"
-                    >
-                        {spotify.title} — {spotify.artist}
-                    </a>
-                ) : (
-                    <p className="truncate text-soft">Not playing right now</p>
-                )}
+                <a
+                    href={spotify.songUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block truncate text-soft transition-colors hover:text-accent"
+                >
+                    {spotify.title} — {spotify.artist}
+                </a>
             </div>
         </div>
     )

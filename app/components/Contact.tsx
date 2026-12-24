@@ -56,7 +56,7 @@ export default function Contact() {
 
                 <div className="mt-24 flex flex-col gap-6 border-t border-line py-8 md:flex-row md:items-center md:justify-between">
                     <NowPlaying />
-                    <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-muted">
+                    <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-muted md:ml-auto">
                         <span>New Delhi · <LocalClock /></span>
                         <span>© {new Date().getFullYear()} {profile.name}</span>
                     </div>

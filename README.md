@@ -59,8 +59,9 @@ password, rotating the client secret, or removing the app under
 happens the route logs `Spotify token refresh failed (400 invalid_grant)`;
 re-run the script and replace `SPOTIFY_REFRESH_TOKEN`.
 
-Without these the API route returns `{ isPlaying: false }` and the footer falls
-back to a placeholder — everything else on the page works fine.
+Without these the API route returns `{ isPlaying: false }`. The footer card only
+shows while something is playing, so it stays hidden; everything else on the
+page works fine.
 
 ## Layout
 
