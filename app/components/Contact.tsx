@@ -1,4 +1,5 @@
 import { profile } from "../data"
+import CurrentYear from "./CurrentYear"
 import LastCard from "./LastCard"
 import LocalClock from "./LocalClock"
 import NowPlaying from "./NowPlaying"
@@ -11,7 +12,7 @@ export default function Contact() {
                 <NowPlaying />
                 <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-xs text-muted md:ml-auto">
                     <span>New Delhi · <LocalClock /></span>
-                    <span>© {new Date().getFullYear()} {profile.name}</span>
+                    <span>© <CurrentYear built={new Date().getFullYear()} /> {profile.name}</span>
                 </div>
             </div>
         </footer>
