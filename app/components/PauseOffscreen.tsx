@@ -2,7 +2,7 @@
 
 import { useEffect } from "react"
 
-// Marks sections that are out of view, and globals.css pauses the animations in
+// Marks sections, and parts with data-pauses, that are out of view, and globals.css pauses the animations in
 // them. The browser would otherwise restyle the page on every frame for a
 // spinner or a waving Joker nobody can see.
 export default function PauseOffscreen() {
@@ -13,7 +13,7 @@ export default function PauseOffscreen() {
             },
             { rootMargin: "10%" }
         )
-        document.querySelectorAll("section, footer").forEach((el) => io.observe(el))
+        document.querySelectorAll("section, footer, [data-pauses]").forEach((el) => io.observe(el))
         return () => io.disconnect()
     }, [])
 

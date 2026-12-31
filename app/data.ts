@@ -232,7 +232,6 @@ export type Skill = {
     examples: { title: string; text: string; where: { label: string; href: string } }[]
 }
 
-// Names that also appear in `stack` are left out of the "also in the toolbox" list.
 export const skills: Skill[] = [
     {
         name: "n8n",
@@ -384,9 +383,44 @@ export const skills: Skill[] = [
     },
 ]
 
-export const stack: { group: string; items: string[] }[] = [
-    { group: "AI & LLMs", items: ["LangGraph", "RAG", "NVIDIA NIM", "Groq", "pgvector", "Pinecone", "TensorFlow"] },
-    { group: "Backend & Data", items: ["Python", "FastAPI", "SQLAlchemy", "PostgreSQL", "Supabase"] },
-    { group: "Frontend", items: ["TypeScript", "Next.js", "React", "Tailwind CSS"] },
-    { group: "Automation & DevOps", items: ["n8n", "Browserless", "Docker", "GitHub Actions", "Vercel", "Railway"] },
+// Everything else, as stacks of poker chips. The first item is the top chip.
+export const toolbox: { group: string; color: "red" | "blue" | "paper" | "black"; items: { name: string; use: string }[] }[] = [
+    {
+        group: "AI & LLMs",
+        color: "red",
+        items: [
+            { name: "Groq", use: "Drafts the X posts in the news pipeline." },
+            { name: "pgvector", use: "Matches the same idea across course files in VaultFlow." },
+            { name: "Pinecone", use: "Finds matching clothes in FashAr's catalog." },
+            { name: "TensorFlow", use: "Powers the model that reads eye scans." },
+        ],
+    },
+    {
+        group: "Backend & Data",
+        color: "blue",
+        items: [
+            { name: "PostgreSQL", use: "Stores the finished portfolio reports." },
+            { name: "Supabase", use: "Sits behind VaultFlow and FashAr." },
+            { name: "SQLAlchemy", use: "Connects the planning platform to its database." },
+        ],
+    },
+    {
+        group: "Frontend",
+        color: "paper",
+        items: [
+            { name: "Next.js", use: "Runs this site, VaultFlow and FashAr." },
+            { name: "React", use: "Every part of this page, down to the chip you just picked." },
+            { name: "Tailwind CSS", use: "Styles everything you see here." },
+        ],
+    },
+    {
+        group: "Automation & DevOps",
+        color: "black",
+        items: [
+            { name: "GitHub Actions", use: "Tests the planning platform before it ships." },
+            { name: "Browserless", use: "Opens fund house websites for the factsheet bot." },
+            { name: "Vercel", use: "Hosts this site and the planning platform." },
+            { name: "Railway", use: "Hosts the planning platform, alongside Vercel." },
+        ],
+    },
 ]

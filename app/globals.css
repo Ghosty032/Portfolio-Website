@@ -161,15 +161,20 @@
   animation: patch 0.5s ease-out;
 }
 
-/* Spotify equalizer */
+/* Spotify equalizer. Scaled, not resized, so it never makes the page lay out again. */
+[class*="animate-equalizer"] {
+  height: 100%;
+  transform-origin: bottom;
+}
+
 @keyframes equalizer {
   0%,
   100% {
-    height: 20%;
+    transform: scaleY(0.2);
   }
 
   50% {
-    height: 100%;
+    transform: none;
   }
 }
 
@@ -188,7 +193,7 @@
 @media (prefers-reduced-motion: reduce) {
   [class*="animate-equalizer"] {
     animation: none;
-    height: 60%;
+    transform: scaleY(0.6);
   }
 }
 
@@ -266,6 +271,7 @@
 
 /* Set by PauseOffscreen.tsx, and by Page.tsx once the next sheet hides one */
 [data-offscreen] *,
-[data-covered] * {
+[data-covered] *,
+#menu[inert] * {
     animation-play-state: paused !important;
 }

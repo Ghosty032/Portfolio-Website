@@ -67,7 +67,7 @@ page works fine.
 
 ```
 app/
-  data.ts                        ALL site copy: profile, projects, experience, stack
+  data.ts                        ALL site copy: profile, projects, experience, skills
   layout.tsx                     fonts, metadata, smooth scroll, reduced-motion provider
   page.tsx                       section composition
   globals.css                    design tokens (colours, fonts), grain, scrollbar
@@ -90,7 +90,10 @@ app/
     flow.tsx                     step nodes and dotted lines for the hero pipeline
     useReduced.ts                reduced-motion hook
     Experience.tsx               role timeline
-    Skills.tsx                   skills section: the cards + the rest of the stack
+    Skills.tsx                   skills section: the cards + the chips
+    ChipStacks.tsx               the other tools as poker chips, with where each was used
+    ChipFlip.tsx                 a clicked chip, flipped up to the middle of the screen
+    PokerChip.tsx                the chip itself: flat for the stacks, 3D for the flip
     SkillCards.tsx               skills dealt as playing cards; each deals its examples
     PlayingCard.tsx              card back, edge, light and tilt, shared by all cards
     LastCard.tsx                 contact: the Joker business card

@@ -292,7 +292,7 @@ export default function SkillCards() {
     }
 
     return (
-        <div ref={sectionRef} className="relative" style={{ height: reduced ? "100svh" : `${(1 + TRAVEL) * 100}svh` }}>
+        <div ref={sectionRef} data-pauses className="relative" style={{ height: reduced ? "100svh" : `${(1 + TRAVEL) * 100}svh` }}>
             {/* The menu link lands once the cards are out, not at the start of the deal */}
             <div id="skills" className="absolute" style={{ top: reduced ? 0 : `${TRAVEL * 0.9 * 100}svh` }} />
 
