@@ -10,21 +10,20 @@ const LINK = 0.78
 // Anything shorter than this gets its word beside it, so it stays readable
 const SMALL = 110
 
-// A spade that points where the mouse is. Over anything you can click it turns
-// into a dot with a ring floating after it, and over an element with
+// The pointer is a spade, and a dot over anything you can click. Both are real
+// cursor images, set in globals.css, so they never lag behind the mouse. This
+// draws the ring that floats after the dot, and over an element with
 // data-cursor="Flip" the ring fills in and shows that word.
 // Only for a mouse; touch and reduced motion keep the normal pointer.
 export default function Cursor() {
     const rootRef = useRef<HTMLDivElement>(null)
-    const spadeRef = useRef<HTMLDivElement>(null)
-    const dotRef = useRef<HTMLDivElement>(null)
     const ringRef = useRef<HTMLDivElement>(null)
     const wordRef = useRef<HTMLSpanElement>(null)
     const reduced = useReduced()
 
     useEffect(() => {
-        const [root, spade, dot, ring, word] = [rootRef.current, spadeRef.current, dotRef.current, ringRef.current, wordRef.current]
-        if (!root || !spade || !dot || !ring || !word || reduced) return
+        const [root, ring, word] = [rootRef.current, ringRef.current, wordRef.current]
+        if (!root || !ring || !word || reduced) return
         const html = document.documentElement
 
         const mouse = { x: 0, y: 0, down: false }
@@ -40,22 +39,19 @@ export default function Cursor() {
             html.classList.toggle("has-cursor", visible)
         }
 
-        // Its tip is the point, so it shrinks and moves around that
-        const placeSpade = () => {
-            const scale = (1 - at.on * 0.6) * (mouse.down ? 0.85 : 1)
-            spade.style.transform = `translate(${mouse.x}px, ${mouse.y}px) rotate(-28deg) scale(${scale}) translate(-50%, 0)`
-        }
-
         const step = (now: number) => {
             const dt = Math.min((now - last) / 16.7, 3)
             last = now
             const ease = (from: number, to: number, rate: number) => from + (to - from) * (1 - (1 - rate) ** dt)
 
             // Read every frame: a card can turn over without the mouse moving
+            if (target?.closest("[inert]")) target = document.elementFromPoint(mouse.x, mouse.y)
             const hit = target?.isConnected ? target.closest<HTMLElement>("[data-cursor], a, button") : null
             const label = hit?.dataset.cursor
             const small = label ? hit.getBoundingClientRect().height < SMALL : false
             if (label && word.textContent !== label) word.textContent = label
+            // The word takes the dot's place, except when it's off to the side
+            hit?.toggleAttribute("data-cursor-beside", small)
 
             const goal = {
                 x: mouse.x + (small ? 46 : 0),
@@ -74,10 +70,6 @@ export default function Cursor() {
             ring.style.opacity = String(at.on)
             ring.style.backgroundColor = `rgb(255 255 255 / ${at.fill})`
             word.style.opacity = String(at.fill)
-            // The word takes the dot's place, except when it's off to the side
-            dot.style.opacity = String(at.on * (small ? 1 : 1 - at.fill))
-            spade.style.opacity = String(1 - at.on)
-            placeSpade()
 
             const settled =
                 Math.abs(goal.x - at.x) + Math.abs(goal.y - at.y) < 0.2 &&
@@ -95,8 +87,6 @@ export default function Cursor() {
             mouse.x = e.clientX
             mouse.y = e.clientY
             target = e.target as Element
-            dot.style.transform = `translate(${mouse.x - 4}px, ${mouse.y - 4}px)`
-            placeSpade()
             if (!shown) {
                 // Appear at the pointer instead of flying in from the last spot
                 at.x = mouse.x
@@ -140,7 +130,7 @@ export default function Cursor() {
 
     return (
         <div ref={rootRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[70] overflow-hidden opacity-0 transition-opacity duration-150">
-            {/* Dark outlines keep both visible on the off-white cards */}
+            {/* A dark outline keeps it visible on the off-white cards */}
             <div
                 ref={ringRef}
                 style={{ width: RING, height: RING }}
@@ -148,21 +138,6 @@ export default function Cursor() {
             >
                 <span ref={wordRef} className="text-[15px] font-bold leading-none text-ink opacity-0" />
             </div>
-            <div ref={spadeRef} className="absolute left-0 top-0 origin-top-left will-change-transform">
-                <svg viewBox="-1 -1 26 28" className="block h-7 w-[26px] overflow-visible">
-                    <path
-                        d="M12 0C15 5 23.5 9.5 23.5 15.500c0 3.600-2.700 5.700-5.5 5.700-1.900 0-3.500-.9-4.500-2.500.2 3.200 1.300 5.600 3.200 7.300H7.300c1.900-1.700 3-4.100 3.200-7.300-1 1.600-2.600 2.500-4.5 2.500-2.800 0-5.500-2.100-5.500-5.700C.5 9.5 9 5 12 0Z"
-                        fill="#0a0a0b"
-                        stroke="#fff"
-                        strokeWidth="1.75"
-                        strokeLinejoin="round"
-                    />
-                </svg>
-            </div>
-            <div
-                ref={dotRef}
-                className="absolute left-0 top-0 h-2 w-2 rounded-full bg-white shadow-[0_0_0_1.5px_rgb(10_10_11/0.55)] will-change-transform"
-            />
         </div>
     )
 }

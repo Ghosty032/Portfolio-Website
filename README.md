@@ -75,7 +75,7 @@ app/
   opengraph-image.tsx            generated social preview card
   api/spotify/now-playing/       refresh token -> access token -> current track
   components/
-    Cursor.tsx                   dot and ring; add data-cursor="Word" to show a word
+    Cursor.tsx                   ring around the cursor; add data-cursor="Word" to show a word
     Nav.tsx                      hero menu at the top, menu button once scrolled
     HeroMenu.tsx                 link columns over the hero
     MenuParts.tsx                link columns, time and Spotify, shared by both menus
