@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence, motion, useInView } from "framer-motion"
+import { AnimatePresence, useInView } from "framer-motion"
+import * as m from "framer-motion/m"
 import { ArrowUp, ArrowUpRight, Check, Copy, FileText, Github, Instagram, Linkedin } from "lucide-react"
 import { profile } from "../data"
 import { runCardGradient } from "./cardGradient"
@@ -65,7 +66,18 @@ export default function LastCard() {
         const [width, height] = [Math.round(w / 5), Math.round(h / 5)]
         spill.width = width
         spill.height = height
-        return runCardGradient({
+
+        // Where the card lies on the spill. Measured when sizes change, not on every
+        // frame, which would make the browser redo the layout each time.
+        let at = [0, 0, 0, 0]
+        const measure = new ResizeObserver(() => {
+            const [x, y] = [width / root.offsetWidth, height / root.offsetHeight]
+            at = [spot.offsetLeft * x, spot.offsetTop * y, spot.offsetWidth * x, spot.offsetHeight * y]
+        })
+        measure.observe(root)
+        measure.observe(spot)
+
+        const stop = runCardGradient({
             width,
             height,
             unit: (spot.offsetHeight * 1.15) / 5,
@@ -73,10 +85,13 @@ export default function LastCard() {
             paint: (source) => {
                 spill.getContext("2d")?.drawImage(source, 0, 0)
                 // The back shows the piece of the spill that's right behind it
-                const at = [spot.offsetLeft, spot.offsetTop, spot.offsetWidth, spot.offsetHeight].map((n) => n / 5)
                 back.getContext("2d")?.drawImage(source, at[0], at[1], at[2], at[3], 0, 0, back.width, back.height)
             },
         })
+        return () => {
+            measure.disconnect()
+            stop()
+        }
     }, [onScreen, reduced])
 
     const turnOver = () => {
@@ -110,7 +125,7 @@ export default function LastCard() {
 
             <h2 className="relative h-[1.2em] w-full text-center font-display text-4xl font-semibold leading-tight tracking-tight text-white md:text-5xl">
                 <AnimatePresence initial={false}>
-                    <motion.span
+                    <m.span
                         key={String(up)}
                         initial={{ opacity: 0, y: reduced ? 0 : 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -119,12 +134,12 @@ export default function LastCard() {
                         className="absolute inset-x-0"
                     >
                         {up ? "And it's me." : "One card left."}
-                    </motion.span>
+                    </m.span>
                 </AnimatePresence>
             </h2>
 
             <div ref={spotRef} className="relative my-8 aspect-[5/7] w-[min(20rem,82vw,max(43svh,17.5rem))]">
-                <motion.div
+                <m.div
                     initial={false}
                     animate={dealt || reduced ? { y: 0, rotate: 0, opacity: 1 } : { y: -520, rotate: -200, opacity: 0 }}
                     transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 55, damping: 13, opacity: { duration: 0.1 } }}
@@ -144,7 +159,7 @@ export default function LastCard() {
                             hoverTimer.current = undefined
                         }}
                     >
-                        <motion.div style={leanStyle} className="absolute inset-0 [transform-style:preserve-3d]">
+                        <m.div style={leanStyle} className="absolute inset-0 [transform-style:preserve-3d]">
                             <div
                                 className={`absolute inset-0 transition-transform duration-[900ms] ease-[cubic-bezier(0.3,0.9,0.3,1)] [transform-style:preserve-3d] motion-reduce:transition-none ${up ? "[transform:rotateY(180deg)]" : ""}`}
                             >
@@ -167,9 +182,9 @@ export default function LastCard() {
                                     <Face copied={copied} emailRef={emailRef} onCopy={copyEmail} />
                                 </div>
                             </div>
-                        </motion.div>
+                        </m.div>
                     </div>
-                </motion.div>
+                </m.div>
             </div>
 
             <div className="relative flex flex-wrap items-center justify-center gap-x-8 gap-y-3">

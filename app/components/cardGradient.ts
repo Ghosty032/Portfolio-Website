@@ -98,7 +98,12 @@ function createCardGradient(hero: boolean): CardGradient | null {
     }
 }
 
-// Draws the gradient every frame and hands it to paint, until the returned
+// The gradient drifts slowly, so 30 frames a second look the same as 60 and leave
+// the page idle half the time. The wait is a little short of 1/30s, because it then
+// runs on to the next frame.
+const REST_MS = 25
+
+// Draws the gradient over and over and hands it to paint, until the returned
 // function is called. Starts over if the browser drops the page's graphics.
 export function runCardGradient({
     width,
@@ -107,6 +112,7 @@ export function runCardGradient({
     speed = 1,
     hero = false,
     still = false,
+    smooth,
     skip,
     paint,
 }: {
@@ -118,15 +124,19 @@ export function runCardGradient({
     hero?: boolean
     // Draw one frame and stop
     still?: boolean
+    // Checked every frame; true draws every frame, for when paint follows the scroll
+    smooth?: () => boolean
     // Checked every frame; true leaves the cards as they are
     skip?: () => boolean
     paint: (source: HTMLCanvasElement) => void
 }) {
     let gradient: CardGradient | null = null
     let frame = 0
+    let rest: ReturnType<typeof setTimeout> | undefined
 
     const stop = () => {
         cancelAnimationFrame(frame)
+        clearTimeout(rest)
         gradient?.canvas.removeEventListener("webglcontextlost", restart)
         gradient?.dispose()
         gradient = null
@@ -140,7 +150,8 @@ export function runCardGradient({
         g.draw(width, height, unit, 0)
         if (still) return paint(g.canvas)
         frame = requestAnimationFrame(function next(now) {
-            frame = requestAnimationFrame(next)
+            if (smooth?.()) frame = requestAnimationFrame(next)
+            else rest = setTimeout(() => (frame = requestAnimationFrame(next)), REST_MS)
             if (skip?.()) return
             g.draw(width, height, unit, (now / 1000) * speed)
             paint(g.canvas)

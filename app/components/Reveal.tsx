@@ -1,6 +1,6 @@
 "use client"
 
-import { motion } from "framer-motion"
+import * as m from "framer-motion/m"
 
 // Fades its children up into place the first time they scroll into view.
 export default function Reveal({
@@ -13,7 +13,7 @@ export default function Reveal({
     className?: string
 }) {
     return (
-        <motion.div
+        <m.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
@@ -21,6 +21,6 @@ export default function Reveal({
             className={className}
         >
             {children}
-        </motion.div>
+        </m.div>
     )
 }

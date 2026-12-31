@@ -33,7 +33,8 @@ export default function Hero() {
                         </h1>
                     </div>
 
-                    <div className="animate-rise [animation-delay:0.1s]">
+                    {/* Slides without fading, so it shows in the first paint too */}
+                    <div className="animate-slide">
                         <p className="mt-8 font-mono text-sm uppercase tracking-[0.2em] text-white">{profile.role}</p>
                         <p className="mt-4 max-w-3xl text-lg md:text-2xl leading-relaxed text-soft text-pretty">{profile.tagline}</p>
                     </div>

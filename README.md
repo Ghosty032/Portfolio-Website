@@ -13,7 +13,7 @@ currently playing on Spotify.
 | Language        | TypeScript                                    |
 | Styling         | Tailwind CSS v4 (`@theme inline` tokens)      |
 | Animation       | Framer Motion (respects reduced motion)       |
-| Scroll          | Lenis smooth wheel scrolling (off for reduced motion) |
+| Scroll          | Lenis smooth wheel scrolling (off for touch screens and reduced motion) |
 | Fonts           | Clash Display, Geist, Geist Mono              |
 | Icons           | lucide-react                                  |
 

@@ -1,8 +1,16 @@
 "use client"
 
-import { MotionConfig } from "framer-motion"
+import { LazyMotion, MotionConfig } from "framer-motion"
 
-// Honour the OS "reduce motion" setting for every framer-motion animation.
+const features = () => import("./motionFeatures").then((file) => file.default)
+
+// Loads only the parts of framer-motion this site uses, after the page has shown.
+// `strict` makes the full-size `motion.div` an error: use `m.div` from
+// "framer-motion/m". Also honours the OS "reduce motion" setting everywhere.
 export default function MotionProvider({ children }: { children: React.ReactNode }) {
-    return <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    return (
+        <LazyMotion features={features} strict>
+            <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        </LazyMotion>
+    )
 }

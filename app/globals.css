@@ -116,7 +116,19 @@
   animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* The same without the fade, for text that should show in the first paint */
+@keyframes slide {
+  from {
+    transform: translateY(24px);
+  }
+}
+
+.animate-slide {
+  animation: slide 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-slide,
   .animate-rise {
     animation: none;
   }
@@ -241,7 +253,8 @@
     }
 }
 
-/* Set by PauseOffscreen.tsx */
-[data-offscreen] * {
+/* Set by PauseOffscreen.tsx, and by Page.tsx once the next sheet hides one */
+[data-offscreen] *,
+[data-covered] * {
     animation-play-state: paused !important;
 }

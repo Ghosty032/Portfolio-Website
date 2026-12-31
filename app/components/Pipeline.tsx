@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useContext, useEffect, useRef, useState } from "react"
 import { Pause, Play } from "lucide-react"
 import { pipelines } from "../data"
 import { DOTS, StepNode } from "./flow"
+import { Covered } from "./Page"
 import RepairBot, { type BotMood } from "./RepairBot"
 import { useReduced } from "./useReduced"
 
@@ -76,7 +77,8 @@ export default function Pipeline() {
     const nodes = nodesOf(state.flow)
     const step = reduced ? nodes.length - 1 : state.step
     const phase = reduced ? "done" : state.phase
-    const running = visible && !paused && !reduced
+    const covered = useContext(Covered)
+    const running = visible && !covered && !paused && !reduced
     const repairing = phase !== "running" && phase !== "done"
     const down = phase === "broken" || phase === "fixing"
 

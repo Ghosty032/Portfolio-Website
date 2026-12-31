@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion"
+import { useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion"
+import * as m from "framer-motion/m"
 import { ArrowLeft } from "lucide-react"
 import { skills, suits, type Skill } from "../data"
 import { runCardGradient } from "./cardGradient"
@@ -35,15 +36,21 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
 type Table = { w: number; h: number }
 
-// The layout that gives the biggest cards on this table
-function layout({ w: W, h: H }: Table) {
+type Layout = { cols: number; rows: number; height: number }
+let lastLayout: { w: number; h: number; layout: Layout } | undefined
+
+// The layout that gives the biggest cards on this table. Asked for many times a
+// frame during the deal, so the answer is kept until the table changes size.
+function layout({ w: W, h: H }: Table): Layout {
+    if (lastLayout?.w === W && lastLayout.h === H) return lastLayout.layout
     let best = { cols: 1, height: 0 }
     for (const cols of [2, 3, 4, 8]) {
         const rows = Math.ceil(COUNT / cols)
         const height = Math.min((H - TOP - hintRow(W) - BOTTOM - 20 * rows) / rows, (W - GAP * (cols + 1)) / cols / SHAPE)
         if (height > best.height) best = { cols, height }
     }
-    return { ...best, rows: Math.ceil(COUNT / best.cols) }
+    lastLayout = { w: W, h: H, layout: { ...best, rows: Math.ceil(COUNT / best.cols) } }
+    return lastLayout.layout
 }
 
 // Where card i sits at progress p: a line that opens into a deck, a poker hand,
@@ -153,11 +160,14 @@ function useCardBacks(
         const ctx = deal?.getContext("2d")
         if (!active || !w || !h || !deal || !ctx) return
         const table = { w, h }
-        const density = Math.min(window.devicePixelRatio, 2)
+        // Phones have the most pixels and the least power, and the cards are moving
+        const density = Math.min(window.devicePixelRatio, w < 768 ? 1.5 : 2)
         deal.width = Math.round(w * density)
         deal.height = Math.round(h * density)
         const finalHeight = layout(table).height
         let empty = true
+        let lastP = -1
+        let movedAt = 0
 
         // A quarter of full size is plenty for something this soft. It reaches past
         // the table on every side, because the covering cards do too.
@@ -165,6 +175,13 @@ function useCardBacks(
             width: Math.round((w * 1.4) / 4),
             height: Math.round((h * 1.4) / 4),
             unit: finalHeight / 4,
+            // The deal follows the scroll, so it needs every frame until that settles
+            smooth: () => {
+                const p = progress.get()
+                if (p !== lastP) movedAt = performance.now()
+                lastP = p
+                return now.current.dealing && performance.now() - movedAt < 300
+            },
             // Still a line, no cards to paint
             skip: () => now.current.idle || (progress.get() < 0.1 && empty),
             paint: (source) => {
@@ -284,17 +301,17 @@ export default function SkillCards() {
                 className="sticky top-0 h-svh overflow-clip"
                 onKeyDown={(e) => e.key === "Escape" && played !== null && backToHand()}
             >
-                <motion.div
+                <m.div
                     style={{ opacity: reduced ? 0 : headingOpacity }}
                     className="absolute inset-x-0 top-[14%] px-6 text-center"
                 >
                     <h2 className="font-display text-4xl font-semibold tracking-tight text-white md:text-6xl">
                         What I use, and what for.
                     </h2>
-                </motion.div>
+                </m.div>
 
                 {!reduced && (
-                    <motion.div
+                    <m.div
                         aria-hidden="true"
                         style={{ scaleX: lineScale, opacity: lineOpacity }}
                         className="absolute left-1/2 top-[56%] -ml-[35vw] h-0.5 w-[70vw] bg-[#f6f1e7]"
@@ -302,14 +319,14 @@ export default function SkillCards() {
                 )}
 
                 {/* The hand */}
-                <motion.div
+                <m.div
                     inert={played !== null}
                     initial={false}
                     animate={played === null ? { opacity: 1, y: 0 } : { opacity: 0, y: 70 }}
                     transition={{ duration: reduced ? 0 : 0.35, ease: "easeOut" }}
                     className={`absolute inset-0 ${table.w ? "" : "invisible"}`}
                 >
-                    <motion.div
+                    <m.div
                         style={{ opacity: reduced ? 1 : barOpacity }}
                         className={`absolute inset-x-0 top-[68px] flex h-11 items-center justify-between gap-4 px-4 text-sm md:top-0 md:h-[68px] md:justify-center ${ready ? "" : "pointer-events-none"}`}
                     >
@@ -324,7 +341,7 @@ export default function SkillCards() {
                                 Turn all over
                             </button>
                         )}
-                    </motion.div>
+                    </m.div>
 
                     <canvas
                         ref={dealRef}
@@ -356,7 +373,7 @@ export default function SkillCards() {
                             />
                         ))}
                     </div>
-                </motion.div>
+                </m.div>
 
                 {played !== null && (
                     <Dealt key={played} skill={skills[played]} reduced={reduced} backRef={backRef} onBack={backToHand} />
@@ -399,8 +416,9 @@ function Card({
     const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
     // Laid out once at its final size, then only moved and scaled. Animating the
     // size itself makes the browser redo every card's layout on every frame.
-    const { width, height } = place(index, 1, table)
-    const at = useTransform(() => place(index, still ? 1 : progress.get(), table))
+    const final = place(index, 1, table)
+    const { width, height } = final
+    const at = useTransform(() => (still ? final : place(index, progress.get(), table)))
     const x = useTransform(at, (a) => a.cx - width / 2)
     const y = useTransform(at, (a) => a.cy - height / 2)
     const rotate = useTransform(at, (a) => a.rotate)
@@ -425,7 +443,7 @@ function Card({
     const examples = `${count} ${count === 1 ? "example" : "examples"}`
 
     return (
-        <motion.button
+        <m.button
             ref={ref}
             type="button"
             style={{ x, y, width, height, rotate, scaleX, scaleY, willChange: "transform" }}
@@ -452,7 +470,7 @@ function Card({
                 className="card-sway absolute inset-0 [transform-style:preserve-3d]"
                 style={{ animationDelay: `${index * -1.3}s` }}
             >
-                <motion.span
+                <m.span
                     style={leanStyle}
                     className="absolute inset-0 [transform-style:preserve-3d]"
                 >
@@ -466,9 +484,9 @@ function Card({
                             <Shine mirrored />
                         </span>
                     </span>
-                </motion.span>
+                </m.span>
             </span>
-        </motion.button>
+        </m.button>
     )
 }
 
@@ -546,7 +564,7 @@ function Dealt({
             <div className="absolute inset-x-0 bottom-4 top-[116px] overflow-y-auto md:top-[68px]">
                 <div className="mx-auto flex min-h-full max-w-7xl flex-col px-4 sm:px-6">
                     <div className="my-auto flex flex-col gap-2 lg:h-[19.6rem] lg:flex-row lg:justify-center lg:gap-4">
-                        <motion.div
+                        <m.div
                             initial={reduced ? false : { scale: 1.15, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             transition={{ duration: 0.4, ease: "easeOut" }}
@@ -559,11 +577,11 @@ function Dealt({
                                 <CardFace skill={skill} compact />
                             </span>
                             <span className="font-display text-2xl font-semibold tracking-tight text-white lg:hidden">{skill.name}</span>
-                        </motion.div>
+                        </m.div>
 
                         <ul className="flex flex-col gap-2 lg:flex-row lg:gap-4">
                             {skill.examples.map((ex, i) => (
-                                <motion.li
+                                <m.li
                                     key={ex.title}
                                     initial={reduced ? false : { x: -120 - i * 90, y: -24, rotate: -14, opacity: 0 }}
                                     animate={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
@@ -579,7 +597,7 @@ function Dealt({
                                         {ex.where.label}
                                     </a>
                                     <Suit suit={skill.suit} className="absolute bottom-4 right-4 w-4 rotate-180 lg:bottom-5 lg:right-5" />
-                                </motion.li>
+                                </m.li>
                             ))}
                         </ul>
                     </div>

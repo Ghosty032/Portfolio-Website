@@ -1,8 +1,13 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import { motion, useScroll, useTransform } from "framer-motion"
+import { createContext, useEffect, useRef, useState } from "react"
+import { useMotionValueEvent, useScroll, useTransform } from "framer-motion"
+import * as m from "framer-motion/m"
 import { useReduced } from "./useReduced"
+
+// True inside a sheet that the next one has slid over completely. The browser still
+// counts it as on screen, so anything that animates should check this too.
+export const Covered = createContext(false)
 
 // One sheet in the stack at the top of the page. A sheet with `under` holds
 // still once you reach its end, while the next one slides up over it. A sheet
@@ -46,6 +51,9 @@ export default function Page({
     }, [under])
 
     const pinned = under && !reduced
+    const [hidden, setHidden] = useState(false)
+    useMotionValueEvent(covered, "change", (p) => setHidden(p > 0.999))
+    const isCovered = pinned && hidden
     return (
         <section
             ref={rootRef}
@@ -54,7 +62,7 @@ export default function Page({
             className={`relative ${over ? "z-10" : ""} ${over && !reduced ? "-mt-[100svh]" : ""}`}
         >
             {over && !reduced && (
-                <motion.svg
+                <m.svg
                     viewBox="0 0 100 50"
                     preserveAspectRatio="none"
                     aria-hidden="true"
@@ -62,23 +70,24 @@ export default function Page({
                     className={`pointer-events-none absolute inset-x-0 bottom-[calc(100%-1px)] h-[clamp(5.5rem,15vw,15rem)] w-full ${paper ? "paper" : ""} fill-ink`}
                 >
                     <path d="M0 50Q50 -50 100 50Z" />
-                </motion.svg>
+                </m.svg>
             )}
 
-            <motion.div
+            <m.div
                 ref={sheetRef}
+                data-covered={isCovered || undefined}
                 style={{ y: lift }}
                 className={`relative min-h-svh bg-ink ${paper ? "paper" : ""} ${pinned ? "motion-safe:sticky top-[min(0px,calc(100svh-var(--sheet,100svh)))]" : ""}`}
             >
-                {children}
+                <Covered value={isCovered}>{children}</Covered>
                 {pinned && (
-                    <motion.div
+                    <m.div
                         aria-hidden="true"
                         style={{ opacity: shade }}
                         className="pointer-events-none absolute inset-0 bg-black"
                     />
                 )}
-            </motion.div>
+            </m.div>
 
             <div ref={runwayRef} aria-hidden="true" className={pinned ? "h-svh" : ""} />
         </section>

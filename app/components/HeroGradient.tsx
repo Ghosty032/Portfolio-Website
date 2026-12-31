@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useContext, useEffect, useRef, useState } from "react"
 import { useInView } from "framer-motion"
 import { runCardGradient } from "./cardGradient"
+import { Covered } from "./Page"
 import { useReduced } from "./useReduced"
 
 // The card gradient, darker, behind the hero. Brightest on the
@@ -10,7 +11,9 @@ import { useReduced } from "./useReduced"
 export default function HeroGradient() {
     const ref = useRef<HTMLCanvasElement>(null)
     const reduced = useReduced()
-    const onScreen = useInView(ref)
+    const inView = useInView(ref)
+    const covered = useContext(Covered)
+    const onScreen = inView && !covered
     const [painted, setPainted] = useState(false)
 
     useEffect(() => {
